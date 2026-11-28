@@ -54,7 +54,7 @@ public class Samochod {
                 + " wlaczony: " + stanWlaczenia
                 + " obroty: " + silnik.getObroty()
                 + " bieg: " + skrzynia.getAktualnyBieg()
-                + " sprzeglo wcisniete: " + skrzynia.getSprzeglo().isWcisniete()
+                + " sprzeglo wcisniete: " + skrzynia.getSprzeglo().wcisniete()
                 + " pozycja: " + aktualnaPozycja.getPozycja();
     }
 

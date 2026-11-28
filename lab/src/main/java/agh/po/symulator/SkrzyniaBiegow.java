@@ -12,11 +12,13 @@ public class SkrzyniaBiegow extends Komponent {
         this.aktualnyBieg = 0;
     }
     public void zwiekszBieg(){
+        sprawdzSprzeglo();
         if (aktualnyBieg < iloscBiegow){
             aktualnyBieg++;
         }
     }
     public void zmniejszBieg(){
+        sprawdzSprzeglo();
         if(aktualnyBieg > 0 ) {
             aktualnyBieg--;
         }
