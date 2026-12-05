@@ -1,0 +1,38 @@
+@startuml
+actor Gracz
+participant ":SilnikGry" as Gra
+participant ":Gracz" as ModelGracz
+participant ":Osada" as Osada
+participant ":DrzewkoTechnologii" as Drzewko
+participant ":Technologia" as Tech
+participant ":Jednostka" as Jedn
+
+Gracz -> Gra : zakonczTure()
+activate Gra
+
+loop dla każdej osady aktywnego gracza
+    Gra -> Osada : obliczPrzychodTury()
+    activate Osada
+    Osada --> Gra : przychodZasobow
+    deactivate Osada
+
+    Gra -> ModelGracz : dodajZasoby(przychodZasobow)
+end
+
+Gra -> Drzewko : dodajPostepBadan(przychodNauki)
+activate Drzewko
+opt [zebrana nauka >= koszt aktywnej technologii]
+    Drzewko -> Tech : odblokuj()
+end
+Drzewko --> Gra : czyOdblokowano
+deactivate Drzewko
+
+loop dla każdej jednostki aktywnego gracza
+    Gra -> Jedn : odnowPunktyRuchu()
+end
+
+Gra -> Gra : przelaczNaKolejnegoGracza()
+Gra -> Gra : powiadomObserwatorow()
+Gra --> Gracz : stanNowejTury
+deactivate Gra
+@enduml

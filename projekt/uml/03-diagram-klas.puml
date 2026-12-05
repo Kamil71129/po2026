@@ -1,0 +1,134 @@
+@startuml
+hide circle
+skinparam classAttributeIconSize 0
+
+class SilnikGry {
+    - int numerTury
+    - Mapa mapa
+    - List<Gracz> gracze
+    + wykonajRuch(idJednostki: String, celQ: int, celR: int): void
+    + zalozOsade(idOsadnika: String, nazwa: String): Osada
+    + rekrutujJednostke(idOsady: String, typ: TypJednostki): Jednostka
+    + zakonczTure(): void
+}
+
+class Mapa {
+    - int szerokosc
+    - int wysokosc
+    - List<Heks> heksy
+    + pobierzHeks(q: int, r: int): Heks
+    + pobierzSasiednieHeksy(centrum: Heks, zasieg: int): List<Heks>
+}
+
+class Gracz {
+    - String id
+    - String nazwa
+    - int zloto
+    - int produkcja
+    - int nauka
+    + czyStacNa(koszt: int): boolean
+    + dodajZasoby(zloto: int, prod: int, nauka: int): void
+    + odejmijZasoby(koszt: int): void
+    + dodajJednostke(j: Jednostka): void
+    + odkryjHeks(heksId: String): void
+}
+
+class Heks {
+    - int q
+    - int r
+    - TypTerenu teren
+    + getKosztRuchu(): int
+    + getBonusObrony(): int
+    + ustawJednostke(j: Jednostka): void
+    + usunJednostke(): void
+}
+
+class Osada {
+    - String id
+    - String nazwa
+    - int populacja
+    + obliczPrzychodTury(): int
+    + czyPoleWolneNaRekrutacje(): boolean
+}
+
+class Jednostka {
+    - String id
+    - TypJednostki typ
+    - int hp
+    - int atak
+    - int punktyRuchu
+    + czyMozeWejsc(cel: Heks): boolean
+    + ustawPozycje(cel: Heks): void
+    + zuzyjPunktyRuchu(koszt: int): void
+    + przyjmijObrazenia(wartosc: int): void
+    + odnowPunktyRuchu(): void
+}
+
+class DrzewkoTechnologii {
+    - int aktualnyPostepNauki
+    + wybierzTechnologie(idTech: String): void
+    + dodajPostepBadan(punktyNauki: int): boolean
+}
+
+class Technologia {
+    - String id
+    - String nazwa
+    - int kosztNauki
+    - boolean odblokowana
+    + odblokuj(): void
+}
+
+class KalkulatorWalki {
+    + obliczWynikStarcia(atakujacy: Jednostka, obronca: Jednostka, teren: Heks): int
+}
+
+class FabrykaJednostek {
+    + utworzJednostke(typ: TypJednostki, wlasciciel: Gracz, pozycja: Heks): Jednostka
+}
+
+enum TypTerenu {
+    ROWNINA
+    LAS
+    GORY
+    WODA
+}
+
+enum TypJednostki {
+    ZWIADOWCA
+    WOJOWNIK
+    OSADNIK
+}
+
+' Relacje (pojedyncze linie, bez dublowania strzałek)
+SilnikGry "1" *-- "1" Mapa
+SilnikGry "1" o-- "2..*" Gracz
+SilnikGry ..> KalkulatorWalki : używa
+SilnikGry ..> FabrykaJednostek : używa
+
+Mapa "1" *-- "*" Heks
+Heks "1" -- "1" TypTerenu
+
+Gracz "1" *-- "*" Osada
+Gracz "1" *-- "*" Jednostka
+Gracz "1" *-- "1" DrzewkoTechnologii
+DrzewkoTechnologii "1" *-- "*" Technologia
+
+Osada "0..1" -- "1" Heks
+Jednostka "0..1" -- "1" Heks
+Jednostka "*" -- "1" TypJednostki
+FabrykaJednostek ..> Jednostka : tworzy
+
+note right of KalkulatorWalki
+  **Skąd ta klasa?**
+  "obliczWynikStarcia()" to osobna
+  odpowiedzialność w sekwencji "Ruch i walka"
+  — wydzielona klasa (Single Responsibility).
+end note
+
+note right of FabrykaJednostek
+  **Skąd ta klasa?**
+  Uczestnik w sekwencji "Rozbudowa osady"
+  — wzorzec Factory centralizuje tworzenie
+  jednostek z bazowymi statystykami.
+end note
+@enduml
