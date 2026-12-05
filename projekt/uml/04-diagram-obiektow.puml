@@ -1,0 +1,49 @@
+@startuml
+object "gracz1 : Gracz" as g1 {
+    id = "G1"
+    nazwa = "Piastowie"
+    zloto = 120
+    produkcja = 45
+    nauka = 30
+}
+
+object "osada1 : Osada" as o1 {
+    id = "OS-1"
+    nazwa = "Gniezno"
+    populacja = 2
+    budynki = [FARMA]
+}
+
+object "jedn1 : Jednostka" as j1 {
+    id = "J-1"
+    typ = WOJOWNIK
+    hp = 100
+    punktyRuchu = 2
+}
+
+object "heks_2_2 : Heks" as h1 {
+    q = 2
+    r = 2
+    teren = ROWNINA
+}
+
+object "heks_2_3 : Heks" as h2 {
+    q = 2
+    r = 3
+    teren = LAS
+}
+
+g1 *-- o1 : posiada
+g1 *-- j1 : posiada
+o1 --> h1 : leży na
+h1 o-- o1 : zawiera
+j1 --> h2 : stoi na
+h2 o-- j1 : zawiera
+
+note bottom of j1
+  Ten sam obiekt **jedn1** jest na liście
+  jednostek gracza ORAZ na polu **heks_2_3**.
+  Przy zapisie do JSON zapisujemy tylko ID,
+  a po wczytaniu sklejamy referencje.
+end note
+@enduml

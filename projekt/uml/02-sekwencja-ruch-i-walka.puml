@@ -1,0 +1,59 @@
+@startuml
+actor Gracz
+participant ":SilnikGry" as Gra
+participant ":Mapa" as Mapa
+participant ":Heks" as Heks
+participant ":Jednostka" as Jedn
+participant ":KalkulatorWalki" as Kalk
+participant ":Gracz" as ModelGracz
+
+Gracz -> Gra : wykonajRuch(idJednostki, celQ, celR)
+activate Gra
+
+Gra -> Mapa : pobierzHeks(celQ, celR)
+activate Mapa
+Mapa --> Gra : celHeks
+deactivate Mapa
+
+Gra -> Jedn : czyMozeWejsc(celHeks)
+activate Jedn
+Jedn --> Gra : true
+deactivate Jedn
+
+alt [na celHeks stoi jednostka wroga]
+    Gra -> Kalk : obliczWynikStarcia(atakujacy, obronca, celHeks)
+    activate Kalk
+    Kalk --> Gra : wynikWalki
+    deactivate Kalk
+
+    Gra -> Jedn : przyjmijObrazenia(wynikWalki.obrazeniaAtakujacego)
+
+    opt [obrońca pokonany]
+        Gra -> Heks : usunJednostke()
+        opt [atakujący żyje]
+            Gra -> Jedn : ustawPozycje(celHeks)
+            Gra -> Heks : ustawJednostke(atakujacy)
+        end
+    end
+else [celHeks jest wolny]
+    Gra -> Jedn : ustawPozycje(celHeks)
+    activate Jedn
+    Jedn -> Jedn : zuzyjPunktyRuchu(celHeks.getKosztRuchu())
+    deactivate Jedn
+
+    Gra -> Heks : ustawJednostke(atakujacy)
+
+    Gra -> Mapa : pobierzSasiednieHeksy(celHeks, zasiegWzroku)
+    activate Mapa
+    Mapa --> Gra : listaHeksow
+    deactivate Mapa
+
+    loop dla każdego heksu z listaHeksow
+        Gra -> ModelGracz : odkryjHeks(heksId)
+    end
+end
+
+Gra -> Gra : powiadomObserwatorow()
+Gra --> Gracz : wynikRuchu
+deactivate Gra
+@enduml

@@ -1,38 +1,56 @@
 @startuml
 left to right direction
 
-' TODO: zastąpcie "Użytkownik" właściwą nazwą aktora (np. Klient, Pracownik,
-' Administrator...) i dodajcie kolejnych aktorów, jeśli ich macie więcej.
-actor "Użytkownik" as User
+actor "Gracz" as Gracz
+actor "Przeciwnik AI" as AI
 
-package "Nazwa waszej aplikacji" {
+rectangle "Gra Strategiczna 4X" {
 
-    ' TODO: to są tylko przykładowe, generyczne przypadki użycia.
-    ' Zastąpcie je / dopiszcie własne, dopasowane do waszego tematu projektu.
-    usecase "Zaloguj się" as UC_Login
-    usecase "Przeglądaj dane" as UC_Browse
-    usecase "Dodaj nowy element" as UC_Add
-    usecase "Edytuj istniejący element" as UC_Edit
-    usecase "Usuń element" as UC_Delete
+    package "Eksploracja i walka" {
+        usecase "Przemieść jednostkę" as UC_Ruch
+        usecase "Odkryj sąsiednie heksy\n(mgła wojny)" as UC_Odkryj
+        usecase "Stocz walkę z jednostką" as UC_Walka
+        usecase "Przejmij wrogą osadę" as UC_Przejmij
+    }
 
-    User --> UC_Login
-    User --> UC_Browse
-    User --> UC_Add
-    User --> UC_Edit
-    User --> UC_Delete
+    package "Osady i ekonomia" {
+        usecase "Załóż nową osadę" as UC_ZalozOsade
+        usecase "Rozbuduj osadę\n(budynki / rekrutacja)" as UC_Rozbuduj
+        usecase "Sprawdź i pobierz zasoby" as UC_Zasoby
+    }
 
-    ' Przykład relacji <<include>> — UC_Add zawsze wymaga bycia zalogowanym.
-    UC_Add .> UC_Login : <<include>>
-    UC_Edit .> UC_Login : <<include>>
-    UC_Delete .> UC_Login : <<include>>
+    package "Technologie i zarządzanie grą" {
+        usecase "Wybierz technologię\ndo badania" as UC_Tech
+        usecase "Zakończ turę" as UC_KoniecTury
+        usecase "Zapisz / wczytaj stan gry" as UC_Zapis
+    }
 }
 
-' Wskazówki:
-' - left to right direction układa aktorów po lewej, przypadki po prawej
-'   (czytelniejsze przy więcej niż 1 aktorze).
-' - <<include>> = przypadek ZAWSZE wywołuje inny jako swoją część.
-' - <<extend>> = przypadek OPCJONALNIE rozszerza inny, tylko w pewnych warunkach.
-' - Grupujcie powiązane przypadki użycia w podpakiety (package "Nazwa grupy" { ... }),
-'   jeśli macie ich więcej niż 5-6 — tak jak w materiale z zajęć (system biblioteczny).
+Gracz --> UC_Ruch
+Gracz --> UC_ZalozOsade
+Gracz --> UC_Rozbuduj
+Gracz --> UC_Tech
+Gracz --> UC_KoniecTury
+Gracz --> UC_Zapis
 
+AI --> UC_Ruch
+AI --> UC_Rozbuduj
+AI --> UC_KoniecTury
+
+UC_Ruch .> UC_Odkryj : <<include>>
+UC_Rozbuduj .> UC_Zasoby : <<include>>
+UC_Tech .> UC_Zasoby : <<include>>
+
+UC_Walka .> UC_Ruch : <<extend>>
+UC_Przejmij .> UC_Walka : <<extend>>
+
+note right of UC_Walka
+  tylko gdy na docelowym
+  heksie stoi jednostka wroga
+end note
+
+note right of UC_Przejmij
+  tylko gdy obrońca osady
+  został pokonany
+end note
 @enduml
