@@ -1,49 +1,101 @@
 @startuml
-object "gracz1 : Gracz" as g1 {
-    id = "G1"
-    nazwa = "Piastowie"
-    zloto = 120
-    produkcja = 45
-    nauka = 30
+object "silnikGry : SilnikGry" as silnikGry {
+  numerTury = 2
+  indeksAktywnegoGracza = 0
 }
 
-object "osada1 : Osada" as o1 {
-    id = "OS-1"
-    nazwa = "Gniezno"
-    populacja = 2
-    budynki = [FARMA]
+object "mapaSwiata : MapaHeksagonalna" as mapaSwiata
+
+object "heksStartowy : Heks" as heksStartowy {
+  wspolrzednaQ = 0
+  wspolrzednaR = 0
+  teren = ROWNINA
+  odkryty = true
 }
 
-object "jedn1 : Jednostka" as j1 {
-    id = "J-1"
-    typ = WOJOWNIK
-    hp = 100
-    punktyRuchu = 2
+object "heksLasu : Heks" as heksLasu {
+  wspolrzednaQ = 1
+  wspolrzednaR = 0
+  teren = LAS
+  odkryty = true
 }
 
-object "heks_2_2 : Heks" as h1 {
-    q = 2
-    r = 2
-    teren = ROWNINA
+object "heksGor : Heks" as heksGor {
+  wspolrzednaQ = 2
+  wspolrzednaR = 0
+  teren = GORY
+  odkryty = false
 }
 
-object "heks_2_3 : Heks" as h2 {
-    q = 2
-    r = 3
-    teren = LAS
+object "graczLudzki : Gracz" as graczLudzki {
+  nazwa = "Imperium Północy"
+  sterowanyPrzezAI = false
 }
 
-g1 *-- o1 : posiada
-g1 *-- j1 : posiada
-o1 --> h1 : leży na
-h1 o-- o1 : zawiera
-j1 --> h2 : stoi na
-h2 o-- j1 : zawiera
+object "graczKomputerowy : Gracz" as graczKomputerowy {
+  nazwa = "Klan Wschodu"
+  sterowanyPrzezAI = true
+}
 
-note bottom of j1
-  Ten sam obiekt **jedn1** jest na liście
-  jednostek gracza ORAZ na polu **heks_2_3**.
-  Przy zapisie do JSON zapisujemy tylko ID,
-  a po wczytaniu sklejamy referencje.
-end note
+object "osadaTwierdza : Osada" as osadaTwierdza {
+  nazwa = "Twierdza"
+  poziom = 1
+}
+
+object "zwiadowcaPolnocy : Zwiadowca" as zwiadowcaPolnocy {
+  identyfikator = "JEDNOSTKA-01"
+  nazwa = "Zwiadowca I"
+  punktyZycia = 80
+  atak = 12
+  obrona = 8
+  zasiegRuchu = 3
+  pozostalyRuch = 2
+  zasiegWidzenia = 2
+}
+
+object "wojownikWschodu : Wojownik" as wojownikWschodu {
+  identyfikator = "JEDNOSTKA-02"
+  nazwa = "Wojownik Wschodu"
+  punktyZycia = 100
+  atak = 18
+  obrona = 12
+  zasiegRuchu = 2
+  pozostalyRuch = 2
+  premiaAtaku = 4
+}
+
+object "technologiaRolnictwo : Technologia" as technologiaRolnictwo {
+  kod = "TECH_AGR"
+  nazwa = "Rolnictwo"
+  kosztNauki = 20
+  aktualnyPostep = 20
+}
+
+object "technologiaFortyfikacje : Technologia" as technologiaFortyfikacje {
+  kod = "TECH_FORT"
+  nazwa = "Fortyfikacje"
+  kosztNauki = 35
+  aktualnyPostep = 10
+}
+
+silnikGry --> mapaSwiata : mapa
+silnikGry --> graczLudzki : gracze[0]
+silnikGry --> graczKomputerowy : gracze[1]
+
+mapaSwiata --> heksStartowy : heksy["0,0"]
+mapaSwiata --> heksLasu : heksy["1,0"]
+mapaSwiata --> heksGor : heksy["2,0"]
+
+graczLudzki --> osadaTwierdza : osady[0]
+graczLudzki --> zwiadowcaPolnocy : jednostki[0]
+graczLudzki --> technologiaRolnictwo : zbadaneTechnologie
+graczLudzki --> technologiaFortyfikacje : aktywneBadanie
+
+graczKomputerowy --> wojownikWschodu : jednostki[0]
+
+osadaTwierdza --> heksStartowy : polozenie
+zwiadowcaPolnocy --> heksStartowy : pozycja
+wojownikWschodu --> heksLasu : pozycja
+heksStartowy --> zwiadowcaPolnocy : jednostka
+heksLasu --> wojownikWschodu : jednostka
 @enduml

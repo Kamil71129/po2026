@@ -1,56 +1,57 @@
 @startuml
 left to right direction
+skinparam packageStyle rectangle
 
 actor "Gracz" as Gracz
-actor "Przeciwnik AI" as AI
+actor "Przeciwnik (AI)" as PrzeciwnikAI
 
 rectangle "Gra Strategiczna 4X" {
 
-    package "Eksploracja i walka" {
-        usecase "Przemieść jednostkę" as UC_Ruch
-        usecase "Odkryj sąsiednie heksy\n(mgła wojny)" as UC_Odkryj
-        usecase "Stocz walkę z jednostką" as UC_Walka
-        usecase "Przejmij wrogą osadę" as UC_Przejmij
-    }
+  package "Mapa i jednostki" {
+    usecase "Przemieść jednostkę" as UC_Ruch
+    usecase "Sprawdź dostępność heksu" as UC_SprawdzHeks
+    usecase "Eksploruj mapę\nheksagonalną" as UC_Eksploruj
+    usecase "Stocz walkę z wrogą\njednostką" as UC_Walka
+  }
 
-    package "Osady i ekonomia" {
-        usecase "Załóż nową osadę" as UC_ZalozOsade
-        usecase "Rozbuduj osadę\n(budynki / rekrutacja)" as UC_Rozbuduj
-        usecase "Sprawdź i pobierz zasoby" as UC_Zasoby
-    }
+  package "Osady i rozwój" {
+    usecase "Załóż lub rozbuduj osadę" as UC_Osada
+    usecase "Zrekrutuj jednostkę" as UC_Rekrutuj
+    usecase "Zbadaj technologię" as UC_Tech
+  }
 
-    package "Technologie i zarządzanie grą" {
-        usecase "Wybierz technologię\ndo badania" as UC_Tech
-        usecase "Zakończ turę" as UC_KoniecTury
-        usecase "Zapisz / wczytaj stan gry" as UC_Zapis
-    }
+  package "Zarządzanie rozgrywką" {
+    usecase "Zakończ turę" as UC_Tura
+    usecase "Nalicz zasoby\ni produkcję" as UC_Zasoby
+    usecase "Zapisz / wczytaj\nstan gry" as UC_Zapis
+  }
 }
 
 Gracz --> UC_Ruch
-Gracz --> UC_ZalozOsade
-Gracz --> UC_Rozbuduj
+Gracz --> UC_Osada
+Gracz --> UC_Rekrutuj
 Gracz --> UC_Tech
-Gracz --> UC_KoniecTury
+Gracz --> UC_Tura
 Gracz --> UC_Zapis
 
-AI --> UC_Ruch
-AI --> UC_Rozbuduj
-AI --> UC_KoniecTury
+PrzeciwnikAI --> UC_Ruch
+PrzeciwnikAI --> UC_Osada
+PrzeciwnikAI --> UC_Rekrutuj
+PrzeciwnikAI --> UC_Tech
+PrzeciwnikAI --> UC_Tura
 
-UC_Ruch .> UC_Odkryj : <<include>>
-UC_Rozbuduj .> UC_Zasoby : <<include>>
-UC_Tech .> UC_Zasoby : <<include>>
-
-UC_Walka .> UC_Ruch : <<extend>>
-UC_Przejmij .> UC_Walka : <<extend>>
+UC_Ruch ..> UC_SprawdzHeks : <<include>>
+UC_Ruch ..> UC_Eksploruj : <<include>>
+UC_Walka ..> UC_Ruch : <<extend>>
+UC_Tura ..> UC_Zasoby : <<include>>
 
 note right of UC_Walka
-  tylko gdy na docelowym
-  heksie stoi jednostka wroga
+  tylko gdy docelowy heks
+  zajmuje jednostka przeciwnika
 end note
 
-note right of UC_Przejmij
-  tylko gdy obrońca osady
-  został pokonany
+note right of UC_Zasoby
+  wykonywane automatycznie
+  przy zakończeniu każdej tury
 end note
 @enduml

@@ -1,134 +1,396 @@
 @startuml
-hide circle
 skinparam classAttributeIconSize 0
+left to right direction
 
-class SilnikGry {
-    - int numerTury
-    - Mapa mapa
-    - List<Gracz> gracze
-    + wykonajRuch(idJednostki: String, celQ: int, celR: int): void
-    + zalozOsade(idOsadnika: String, nazwa: String): Osada
-    + rekrutujJednostke(idOsady: String, typ: TypJednostki): Jednostka
-    + zakonczTure(): void
+interface "java.lang.Runnable" as Runnable {
+  + run(): void
 }
 
-class Mapa {
-    - int szerokosc
-    - int wysokosc
-    - List<Heks> heksy
-    + pobierzHeks(q: int, r: int): Heks
-    + pobierzSasiednieHeksy(centrum: Heks, zasieg: int): List<Heks>
-}
+package "gra.model" {
 
-class Gracz {
-    - String id
-    - String nazwa
-    - int zloto
-    - int produkcja
-    - int nauka
-    + czyStacNa(koszt: int): boolean
-    + dodajZasoby(zloto: int, prod: int, nauka: int): void
-    + odejmijZasoby(koszt: int): void
-    + dodajJednostke(j: Jednostka): void
-    + odkryjHeks(heksId: String): void
-}
-
-class Heks {
-    - int q
-    - int r
-    - TypTerenu teren
-    + getKosztRuchu(): int
-    + getBonusObrony(): int
-    + ustawJednostke(j: Jednostka): void
-    + usunJednostke(): void
-}
-
-class Osada {
-    - String id
-    - String nazwa
-    - int populacja
-    + obliczPrzychodTury(): int
-    + czyPoleWolneNaRekrutacje(): boolean
-}
-
-class Jednostka {
-    - String id
-    - TypJednostki typ
-    - int hp
-    - int atak
-    - int punktyRuchu
-    + czyMozeWejsc(cel: Heks): boolean
-    + ustawPozycje(cel: Heks): void
-    + zuzyjPunktyRuchu(koszt: int): void
-    + przyjmijObrazenia(wartosc: int): void
-    + odnowPunktyRuchu(): void
-}
-
-class DrzewkoTechnologii {
-    - int aktualnyPostepNauki
-    + wybierzTechnologie(idTech: String): void
-    + dodajPostepBadan(punktyNauki: int): boolean
-}
-
-class Technologia {
-    - String id
-    - String nazwa
-    - int kosztNauki
-    - boolean odblokowana
-    + odblokuj(): void
-}
-
-class KalkulatorWalki {
-    + obliczWynikStarcia(atakujacy: Jednostka, obronca: Jednostka, teren: Heks): int
-}
-
-class FabrykaJednostek {
-    + utworzJednostke(typ: TypJednostki, wlasciciel: Gracz, pozycja: Heks): Jednostka
-}
-
-enum TypTerenu {
+  enum TypTerenu {
     ROWNINA
     LAS
     GORY
     WODA
-}
+    + getKosztRuchu(): int
+    + getBonusObrony(): int
+  }
 
-enum TypJednostki {
+  enum TypZasobu {
+    ZYWNOSC
+    PRODUKCJA
+    NAUKA
+    ZLOTO
+  }
+
+  enum TypJednostki {
     ZWIADOWCA
     WOJOWNIK
     OSADNIK
+  }
+
+  interface Obserwator {
+    + aktualizuj(): void
+  }
+
+  interface Obserwowany {
+    + zarejestrujObserwatora(obserwator: Obserwator): void
+    + wyrejestrujObserwatora(obserwator: Obserwator): void
+    + powiadomObserwatorow(): void
+  }
+
+  interface Jednostka {
+    + getIdentyfikator(): String
+    + getNazwa(): String
+    + getPunktyZycia(): int
+    + getAtak(): int
+    + getObrona(): int
+    + getZasiegRuchu(): int
+    + getPozostalyRuch(): int
+    + getPozycja(): Heks
+    + czyWzasiegu(docelowyHeks: Heks): boolean
+    + przesunDo(docelowyHeks: Heks): void
+    + otrzymajObrazenia(iloscObrazen: int): void
+    + czyZyje(): boolean
+    + odnowRuch(): void
+  }
+
+  interface StrategiaAI {
+    + wykonajDecyzje(silnikGry: SilnikGry, graczKomputerowy: Gracz): void
+  }
+
+  abstract class AbstrakcyjnaJednostka {
+    - String identyfikator
+    - String nazwa
+    - int punktyZycia
+    - int atak
+    - int obrona
+    - int zasiegRuchu
+    - int pozostalyRuch
+    - Heks pozycja
+    + getIdentyfikator(): String
+    + getNazwa(): String
+    + getPunktyZycia(): int
+    + getAtak(): int
+    + getObrona(): int
+    + getZasiegRuchu(): int
+    + getPozostalyRuch(): int
+    + getPozycja(): Heks
+    + czyWzasiegu(docelowyHeks: Heks): boolean
+    + przesunDo(docelowyHeks: Heks): void
+    + otrzymajObrazenia(iloscObrazen: int): void
+    + czyZyje(): boolean
+    + odnowRuch(): void
+  }
+
+  class Zwiadowca {
+    - int zasiegWidzenia
+    + getZasiegWidzenia(): int
+  }
+
+  class Wojownik {
+    - int premiaAtaku
+    + getPremiaAtaku(): int
+  }
+
+  class Osadnik {
+    + zalozOsade(nazwaOsady: String): Osada
+  }
+
+  class FabrykaJednostek {
+    + {static} utworzJednostke(typJednostki: TypJednostki, identyfikator: String, pozycjaStartowa: Heks): Jednostka
+  }
+
+  class KalkulatorWalki {
+    + obliczObrazenia(atakujacy: Jednostka, obronca: Jednostka, teren: TypTerenu): int
+  }
+
+  class ProstaStrategiaAI {
+    + wykonajDecyzje(silnikGry: SilnikGry, graczKomputerowy: Gracz): void
+  }
+
+  class WatekTuryAI {
+    - SilnikGry silnikGry
+    - StrategiaAI strategiaAI
+    + getSilnikGry(): SilnikGry
+    + getStrategiaAI(): StrategiaAI
+    + uruchomTureAsynchronicznie(): void
+    + run(): void
+  }
+
+  class Heks {
+    - int wspolrzednaQ
+    - int wspolrzednaR
+    - TypTerenu teren
+    - boolean odkryty
+    - Jednostka jednostka
+    + getWspolrzednaQ(): int
+    + getWspolrzednaR(): int
+    + getTeren(): TypTerenu
+    + isOdkryty(): boolean
+    + odkryj(): void
+    + getJednostka(): Jednostka
+    + setJednostka(jednostka: Jednostka): void
+    + usunJednostke(): void
+  }
+
+  class MapaHeksagonalna {
+    - Map<String, Heks> heksy
+    + getHeksy(): Map<String, Heks>
+    + pobierzHeks(wspolrzednaQ: int, wspolrzednaR: int): Heks
+    + pobierzSasiadow(heks: Heks): List<Heks>
+    + odkryjOkolice(centrumHeks: Heks, promienWidzenia: int): void
+  }
+
+  class Osada {
+    - String nazwa
+    - int poziom
+    - Heks polozenie
+    - List<String> budynki
+    + getNazwa(): String
+    + getPoziom(): int
+    + getPolozenie(): Heks
+    + getBudynki(): List<String>
+    + rozbuduj(): void
+    + obliczPrzychod(): Map<TypZasobu, Integer>
+  }
+
+  class Technologia {
+    - String kod
+    - String nazwa
+    - int kosztNauki
+    - int aktualnyPostep
+    - Set<String> wymaganeKody
+    + getKod(): String
+    + getNazwa(): String
+    + getKosztNauki(): int
+    + getAktualnyPostep(): int
+    + getWymaganeKody(): Set<String>
+    + dodajPostep(punktyNauki: int): void
+    + czyZbadana(): boolean
+  }
+
+  class Gracz {
+    - String nazwa
+    - boolean sterowanyPrzezAI
+    - Map<TypZasobu, Integer> zasoby
+    - List<Osada> osady
+    - List<Jednostka> jednostki
+    - Set<Technologia> zbadaneTechnologie
+    - Technologia aktywneBadanie
+    + getNazwa(): String
+    + isSterowanyPrzezAI(): boolean
+    + getZasoby(): Map<TypZasobu, Integer>
+    + getOsady(): List<Osada>
+    + getJednostki(): List<Jednostka>
+    + getZbadaneTechnologie(): Set<Technologia>
+    + getAktywneBadanie(): Technologia
+    + dodajZasoby(przychod: Map<TypZasobu, Integer>): void
+    + wykonajPostepBadan(): void
+    + odblokujTechnologie(technologia: Technologia): void
+    + odnowPunktyRuchuJednostek(): void
+  }
+
+  class SilnikGry {
+    - int numerTury
+    - int indeksAktywnegoGracza
+    - MapaHeksagonalna mapa
+    - List<Gracz> gracze
+    - KalkulatorWalki kalkulatorWalki
+    - List<Obserwator> obserwatorzy
+    + zarejestrujObserwatora(obserwator: Obserwator): void
+    + wyrejestrujObserwatora(obserwator: Obserwator): void
+    + powiadomObserwatorow(): void
+    + wykonajRuchLubAtak(identyfikatorJednostki: String, wspolrzednaQ: int, wspolrzednaR: int): void
+    + zakonczTure(): boolean
+    + przejdzDoKolejnegoGracza(): void
+    + wykonajZsynchronizowanaAkcjeAI(strategiaAI: StrategiaAI): void
+    + getNumerTury(): int
+    + getIndeksAktywnegoGracza(): int
+    + getAktywnyGracz(): Gracz
+    + getMapa(): MapaHeksagonalna
+    + getGracze(): List<Gracz>
+  }
+
+  class NiedozwolonyRuchException {
+    + NiedozwolonyRuchException(wiadomosc: String)
+  }
+
+  note right of SilnikGry
+    Model jest niezależny od widoku i persystencji.
+    Metody modyfikujące stan oraz wykonajZsynchronizowanaAkcjeAI()
+    są synchronizowane (synchronized) dla wątku WatekTuryAI.
+  end note
+
+  AbstrakcyjnaJednostka ..|> Jednostka
+  Zwiadowca --|> AbstrakcyjnaJednostka
+  Wojownik --|> AbstrakcyjnaJednostka
+  Osadnik --|> AbstrakcyjnaJednostka
+  ProstaStrategiaAI ..|> StrategiaAI
+  WatekTuryAI ..|> Runnable
+  SilnikGry ..|> Obserwowany
+
+  FabrykaJednostek ..> Jednostka : tworzy
+  FabrykaJednostek ..> TypJednostki
+  KalkulatorWalki ..> Jednostka
+  KalkulatorWalki ..> TypTerenu
+  WatekTuryAI --> SilnikGry : synchronizuje dostęp
+  WatekTuryAI --> StrategiaAI
+  StrategiaAI ..> SilnikGry
+  StrategiaAI ..> Gracz
+
+  SilnikGry "1" *-- "1" MapaHeksagonalna
+  SilnikGry "1" *-- "1" KalkulatorWalki
+  SilnikGry "1" o-- "2..*" Gracz
+  SilnikGry "1" o-- "*" Obserwator
+  SilnikGry ..> NiedozwolonyRuchException : rzuca
+
+  MapaHeksagonalna "1" *-- "1..*" Heks
+  Heks --> TypTerenu
+  Heks "0..1" o-- "0..1" Jednostka
+
+  Gracz "1" o-- "0..*" Osada
+  Gracz "1" o-- "0..*" Jednostka
+  Gracz "1" o-- "0..*" Technologia
+  Gracz ..> TypZasobu
+
+  Osada "1" --> "1" Heks
+  Osadnik ..> Osada : tworzy
 }
 
-' Relacje (pojedyncze linie, bez dublowania strzałek)
-SilnikGry "1" *-- "1" Mapa
-SilnikGry "1" o-- "2..*" Gracz
-SilnikGry ..> KalkulatorWalki : używa
-SilnikGry ..> FabrykaJednostek : używa
+package "gra.persystencja" {
+  interface RepozytoriumStanuGry {
+    + zapisz(silnikGry: SilnikGry): void
+    + wczytaj(): SilnikGry
+  }
 
-Mapa "1" *-- "*" Heks
-Heks "1" -- "1" TypTerenu
+  class StanGryZapisJson {
+    - Path sciezkaPliku
+    + getSciezkaPliku(): Path
+    + zapisz(silnikGry: SilnikGry): void
+    + wczytaj(): SilnikGry
+  }
 
-Gracz "1" *-- "*" Osada
-Gracz "1" *-- "*" Jednostka
-Gracz "1" *-- "1" DrzewkoTechnologii
-DrzewkoTechnologii "1" *-- "*" Technologia
+  class StanGryDane {
+    - int numerTury
+    - int indeksAktywnegoGracza
+    - List<HeksDane> heksy
+    - List<GraczDane> gracze
+    - List<JednostkaDane> jednostki
+    - List<OsadaDane> osady
+    + getNumerTury(): int
+    + getIndeksAktywnegoGracza(): int
+    + getHeksy(): List<HeksDane>
+    + getGracze(): List<GraczDane>
+    + getJednostki(): List<JednostkaDane>
+    + getOsady(): List<OsadaDane>
+  }
 
-Osada "0..1" -- "1" Heks
-Jednostka "0..1" -- "1" Heks
-Jednostka "*" -- "1" TypJednostki
-FabrykaJednostek ..> Jednostka : tworzy
+  class HeksDane {
+    - int wspolrzednaQ
+    - int wspolrzednaR
+    - String typTerenu
+    - boolean odkryty
+    + getWspolrzednaQ(): int
+    + getWspolrzednaR(): int
+    + getTypTerenu(): String
+    + isOdkryty(): boolean
+  }
 
-note right of KalkulatorWalki
-  **Skąd ta klasa?**
-  "obliczWynikStarcia()" to osobna
-  odpowiedzialność w sekwencji "Ruch i walka"
-  — wydzielona klasa (Single Responsibility).
-end note
+  class GraczDane {
+    - String nazwa
+    - boolean sterowanyPrzezAI
+    - Map<String, Integer> zasoby
+    - Set<String> kodyZbadanychTechnologii
+    + getNazwa(): String
+    + isSterowanyPrzezAI(): boolean
+    + getZasoby(): Map<String, Integer>
+    + getKodyZbadanychTechnologii(): Set<String>
+  }
 
-note right of FabrykaJednostek
-  **Skąd ta klasa?**
-  Uczestnik w sekwencji "Rozbudowa osady"
-  — wzorzec Factory centralizuje tworzenie
-  jednostek z bazowymi statystykami.
-end note
+  class JednostkaDane {
+    - String identyfikator
+    - String typJednostki
+    - String nazwaWlasciciela
+    - int punktyZycia
+    - int pozostalyRuch
+    - int pozycjaQ
+    - int pozycjaR
+    + getIdentyfikator(): String
+    + getTypJednostki(): String
+    + getNazwaWlasciciela(): String
+    + getPunktyZycia(): int
+    + getPozostalyRuch(): int
+    + getPozycjaQ(): int
+    + getPozycjaR(): int
+  }
+
+  class OsadaDane {
+    - String nazwa
+    - String nazwaWlasciciela
+    - int poziom
+    - int polozenieQ
+    - int polozenieR
+    - List<String> budynki
+    + getNazwa(): String
+    + getNazwaWlasciciela(): String
+    + getPoziom(): int
+    + getPolozenieQ(): int
+    + getPolozenieR(): int
+    + getBudynki(): List<String>
+  }
+
+  note bottom of StanGryDane
+    Płaskie klasy danych (DTO) zapobiegają duplikacji
+    współdzielonych referencji (Heks <-> Jednostka, Osada -> Heks)
+    podczas serializacji JSON.
+  end note
+
+  StanGryZapisJson ..|> RepozytoriumStanuGry
+  StanGryZapisJson ..> SilnikGry : konwertuje
+  StanGryZapisJson ..> StanGryDane : zapisuje i odczytuje
+  StanGryDane "1" *-- "*" HeksDane
+  StanGryDane "1" *-- "*" GraczDane
+  StanGryDane "1" *-- "*" JednostkaDane
+  StanGryDane "1" *-- "*" OsadaDane
+}
+
+package "gra.widok" {
+  interface WidokGry {
+    + wyswietlStanGry(): void
+    + wyswietlKomunikat(komunikat: String): void
+    + wyswietlBlad(komunikatBledu: String): void
+  }
+
+  class WidokKonsolowy {
+    - SilnikGry silnikGry
+    + getSilnikGry(): SilnikGry
+    + aktualizuj(): void
+    + wyswietlStanGry(): void
+    + wyswietlKomunikat(komunikat: String): void
+    + wyswietlBlad(komunikatBledu: String): void
+  }
+
+  class KontrolerGry {
+    - SilnikGry silnikGry
+    - WidokGry widokGry
+    - RepozytoriumStanuGry repozytoriumStanuGry
+    - WatekTuryAI watekTuryAI
+    + getSilnikGry(): SilnikGry
+    + getWidokGry(): WidokGry
+    + wykonajRuchLubAtak(identyfikatorJednostki: String, wspolrzednaQ: int, wspolrzednaR: int): void
+    + zakonczTure(): void
+    + zapiszStanGry(): void
+    + wczytajStanGry(): void
+  }
+
+  WidokGry --|> Obserwator
+  WidokKonsolowy ..|> WidokGry
+  WidokKonsolowy --> SilnikGry
+  KontrolerGry --> SilnikGry
+  KontrolerGry --> WidokGry
+  KontrolerGry --> RepozytoriumStanuGry
+  KontrolerGry --> WatekTuryAI
+}
 @enduml

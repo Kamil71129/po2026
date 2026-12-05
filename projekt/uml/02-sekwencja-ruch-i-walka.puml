@@ -1,59 +1,104 @@
 @startuml
-actor Gracz
-participant ":SilnikGry" as Gra
-participant ":Mapa" as Mapa
-participant ":Heks" as Heks
-participant ":Jednostka" as Jedn
-participant ":KalkulatorWalki" as Kalk
-participant ":Gracz" as ModelGracz
+autonumber
 
-Gracz -> Gra : wykonajRuch(idJednostki, celQ, celR)
-activate Gra
+actor "Gracz" as Gracz
+participant "kontroler : KontrolerGry" as Kontroler
+participant "silnik : SilnikGry" as Silnik
+participant "mapa : MapaHeksagonalna" as Mapa
+participant "docelowyHeks : Heks" as DocelowyHeks
+participant "aktywnaJednostka : Jednostka" as AktywnaJednostka
+participant "kalkulator : KalkulatorWalki" as Kalkulator
+participant "wrogaJednostka : Jednostka" as WrogaJednostka
+participant "widok : WidokGry" as Widok
 
-Gra -> Mapa : pobierzHeks(celQ, celR)
+Gracz -> Kontroler : wykonajRuchLubAtak(identyfikatorJednostki, wspolrzednaQ, wspolrzednaR)
+activate Kontroler
+
+Kontroler -> Silnik : wykonajRuchLubAtak(identyfikatorJednostki, wspolrzednaQ, wspolrzednaR)
+activate Silnik
+
+Silnik -> Mapa : pobierzHeks(wspolrzednaQ, wspolrzednaR)
 activate Mapa
-Mapa --> Gra : celHeks
+Mapa --> Silnik : docelowyHeks
 deactivate Mapa
 
-Gra -> Jedn : czyMozeWejsc(celHeks)
-activate Jedn
-Jedn --> Gra : true
-deactivate Jedn
+Silnik -> AktywnaJednostka : czyWzasiegu(docelowyHeks)
+activate AktywnaJednostka
+AktywnaJednostka --> Silnik : wZasiegu
+deactivate AktywnaJednostka
 
-alt [na celHeks stoi jednostka wroga]
-    Gra -> Kalk : obliczWynikStarcia(atakujacy, obronca, celHeks)
-    activate Kalk
-    Kalk --> Gra : wynikWalki
-    deactivate Kalk
+alt [cel poza zasięgiem lub teren nieprzejezdny]
+  Silnik --> Kontroler : rzuć NiedozwolonyRuchException
+  Kontroler -> Widok : wyswietlBlad(komunikatBledu)
+  activate Widok
+  Widok --> Gracz : informacja o błędzie
+  deactivate Widok
+else [docelowyHeks jest wolny]
+  Silnik -> AktywnaJednostka : przesunDo(docelowyHeks)
+  activate AktywnaJednostka
+  deactivate AktywnaJednostka
 
-    Gra -> Jedn : przyjmijObrazenia(wynikWalki.obrazeniaAtakujacego)
+  Silnik -> Mapa : odkryjOkolice(docelowyHeks, promienWidzenia)
+  activate Mapa
+  deactivate Mapa
 
-    opt [obrońca pokonany]
-        Gra -> Heks : usunJednostke()
-        opt [atakujący żyje]
-            Gra -> Jedn : ustawPozycje(celHeks)
-            Gra -> Heks : ustawJednostke(atakujacy)
-        end
-    end
-else [celHeks jest wolny]
-    Gra -> Jedn : ustawPozycje(celHeks)
-    activate Jedn
-    Jedn -> Jedn : zuzyjPunktyRuchu(celHeks.getKosztRuchu())
-    deactivate Jedn
+  Silnik -> Silnik : powiadomObserwatorow()
+  Silnik -> Widok : aktualizuj()
+  activate Widok
+  deactivate Widok
 
-    Gra -> Heks : ustawJednostke(atakujacy)
+  Silnik --> Kontroler : zakończono ruch
+  Kontroler -> Widok : wyswietlStanGry()
+  activate Widok
+  Widok --> Gracz : zaktualizowany widok mapy
+  deactivate Widok
+else [docelowyHeks zajęty przez wrogą jednostkę]
+  Silnik -> DocelowyHeks : getJednostka()
+  activate DocelowyHeks
+  DocelowyHeks --> Silnik : wrogaJednostka
+  deactivate DocelowyHeks
 
-    Gra -> Mapa : pobierzSasiednieHeksy(celHeks, zasiegWzroku)
-    activate Mapa
-    Mapa --> Gra : listaHeksow
-    deactivate Mapa
+  Silnik -> DocelowyHeks : getTeren()
+  activate DocelowyHeks
+  DocelowyHeks --> Silnik : teren
+  deactivate DocelowyHeks
 
-    loop dla każdego heksu z listaHeksow
-        Gra -> ModelGracz : odkryjHeks(heksId)
-    end
+  Silnik -> Kalkulator : obliczObrazenia(aktywnaJednostka, wrogaJednostka, teren)
+  activate Kalkulator
+  Kalkulator --> Silnik : obrazenia
+  deactivate Kalkulator
+
+  Silnik -> WrogaJednostka : otrzymajObrazenia(obrazenia)
+  activate WrogaJednostka
+  deactivate WrogaJednostka
+
+  Silnik -> WrogaJednostka : czyZyje()
+  activate WrogaJednostka
+  WrogaJednostka --> Silnik : zyje
+  deactivate WrogaJednostka
+
+  opt [!zyje]
+    Silnik -> DocelowyHeks : usunJednostke()
+    activate DocelowyHeks
+    deactivate DocelowyHeks
+
+    Silnik -> AktywnaJednostka : przesunDo(docelowyHeks)
+    activate AktywnaJednostka
+    deactivate AktywnaJednostka
+  end
+
+  Silnik -> Silnik : powiadomObserwatorow()
+  Silnik -> Widok : aktualizuj()
+  activate Widok
+  deactivate Widok
+
+  Silnik --> Kontroler : zakończono walkę
+  Kontroler -> Widok : wyswietlStanGry()
+  activate Widok
+  Widok --> Gracz : zaktualizowany widok po starciu
+  deactivate Widok
 end
 
-Gra -> Gra : powiadomObserwatorow()
-Gra --> Gracz : wynikRuchu
-deactivate Gra
+deactivate Silnik
+deactivate Kontroler
 @enduml

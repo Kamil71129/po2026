@@ -1,0 +1,94 @@
+@startuml
+autonumber
+
+actor "Gracz" as Gracz
+participant "kontroler : KontrolerGry" as Kontroler
+participant "silnik : SilnikGry" as Silnik
+participant "aktywnyGracz : Gracz" as AktywnyGracz
+participant "osada : Osada" as Osada
+participant "technologia : Technologia" as Technologia
+participant "watekAI : WatekTuryAI" as WatekAI
+participant "repozytorium : RepozytoriumStanuGry" as Repozytorium
+participant "widok : WidokGry" as Widok
+
+Gracz -> Kontroler : zakonczTure()
+activate Kontroler
+
+Kontroler -> Silnik : zakonczTure()
+activate Silnik
+
+loop [dla każdej osady aktywnego gracza]
+  Silnik -> Osada : obliczPrzychod()
+  activate Osada
+  Osada --> Silnik : przychod
+  deactivate Osada
+
+  Silnik -> AktywnyGracz : dodajZasoby(przychod)
+  activate AktywnyGracz
+  deactivate AktywnyGracz
+end
+
+opt [aktywnyGracz prowadzi badanie]
+  Silnik -> AktywnyGracz : wykonajPostepBadan()
+  activate AktywnyGracz
+
+  AktywnyGracz -> Technologia : dodajPostep(punktyNauki)
+  activate Technologia
+  deactivate Technologia
+
+  AktywnyGracz -> Technologia : czyZbadana()
+  activate Technologia
+  Technologia --> AktywnyGracz : zbadana
+  deactivate Technologia
+
+  opt [zbadana]
+    AktywnyGracz -> AktywnyGracz : odblokujTechnologie(technologia)
+  end
+  deactivate AktywnyGracz
+end
+
+Silnik -> AktywnyGracz : odnowPunktyRuchuJednostek()
+activate AktywnyGracz
+deactivate AktywnyGracz
+
+Silnik -> Silnik : przejdzDoKolejnegoGracza()
+
+Silnik -> Silnik : powiadomObserwatorow()
+Silnik -> Widok : aktualizuj()
+activate Widok
+deactivate Widok
+
+Silnik --> Kontroler : czyNowaRunda
+deactivate Silnik
+
+Kontroler -> Silnik : getAktywnyGracz()
+activate Silnik
+Silnik --> Kontroler : nastepnyGracz
+deactivate Silnik
+
+opt [nastepnyGracz.isSterowanyPrzezAI()]
+  Kontroler -> WatekAI : uruchomTureAsynchronicznie()
+  activate WatekAI
+  note right of WatekAI
+    Wątek Runnable wywołuje
+    zsynchronizowaną metodę
+    na SilnikGry
+  end note
+  WatekAI --> Kontroler : uruchomiono wątek AI
+  deactivate WatekAI
+end
+
+opt [czyNowaRunda - autozapis z warstwy kontrolera]
+  Kontroler -> Repozytorium : zapisz(silnik)
+  activate Repozytorium
+  Repozytorium --> Kontroler : zapisano stan gry
+  deactivate Repozytorium
+end
+
+Kontroler -> Widok : wyswietlKomunikat(informacjaOTurze)
+activate Widok
+Widok --> Gracz : komunikat o nowej turze
+deactivate Widok
+
+deactivate Kontroler
+@enduml
