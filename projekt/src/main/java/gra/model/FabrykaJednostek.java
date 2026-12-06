@@ -18,7 +18,7 @@ public class FabrykaJednostek {
            case ZWIADOWCA:
                return new Zwiadowca(identyfikator, pozycjaStartowa);
            case OSADNIK:
-               throw new UnsupportedOperationException("Osadnik jeszcze nie dodany.");
+               return new Osadnik(identyfikator, pozycjaStartowa);
            default:
                throw new IllegalArgumentException("Nieznany typ jednostki.");
         }

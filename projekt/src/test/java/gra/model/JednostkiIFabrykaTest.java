@@ -6,12 +6,14 @@ import static org.junit.Assert.*;
 public class JednostkiIFabrykaTest {
 
     @Test
-    public void TworzenieJednostekPrzezFabryke() {
+    public void tworzenieJednostekPrzezFabryke() {
         Heks heks1 = new Heks(0,0, TypTerenu.ROWNINA);
         Heks heks2 = new Heks(1,0, TypTerenu.ROWNINA);
+        Heks heks3 = new Heks(-1,0, TypTerenu.ROWNINA);
 
         Jednostka zwiadowca = FabrykaJednostek.utworzJednostke(TypJednostki.ZWIADOWCA, "Z-1", heks1);
         Jednostka wojownik = FabrykaJednostek.utworzJednostke(TypJednostki.WOJOWNIK, "W-1", heks2);
+        Jednostka osadnik = FabrykaJednostek.utworzJednostke(TypJednostki.OSADNIK, "OS-1", heks3);
 
         assertTrue(zwiadowca instanceof Zwiadowca);
         assertEquals("Z-1", zwiadowca.getIdentyfikator());
@@ -26,13 +28,19 @@ public class JednostkiIFabrykaTest {
         assertEquals(100, wojownik.getPunktyZycia());
         assertEquals(2, wojownik.getZasiegRuchu());
         assertEquals(4, ((Wojownik) wojownik).getPremiaAtaku());
+
+        assertTrue((osadnik instanceof Osadnik));
+        assertEquals("OS-1", osadnik.getIdentyfikator());
+        assertEquals("Osadnik", osadnik.getNazwa());
+        assertEquals(60, osadnik.getPunktyZycia());
+        assertEquals(2, osadnik.getZasiegRuchu());
     }
 
-    @Test(expected = UnsupportedOperationException.class)
-    public void wyjatekDlaOsadnikaNaObecnymEtapie() {
-        Heks heks = new Heks(0,0, TypTerenu.ROWNINA);
-        FabrykaJednostek.utworzJednostke(TypJednostki.OSADNIK, "0-1", heks);
-    }
+//    @Test(expected = UnsupportedOperationException.class)
+//    public void wyjatekDlaOsadnikaNaObecnymEtapie() {
+//        Heks heks = new Heks(0,0, TypTerenu.ROWNINA);
+//        FabrykaJednostek.utworzJednostke(TypJednostki.OSADNIK, "0-1", heks);
+//    }
 
     @Test(expected = IllegalArgumentException.class)
     public void wyjatekDlaTypuJednostkiNull() {
