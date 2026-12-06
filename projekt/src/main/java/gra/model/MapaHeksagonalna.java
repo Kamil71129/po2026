@@ -51,7 +51,7 @@ public class MapaHeksagonalna {
         return sasiedzi;
     }
 
-    public void odkryjOkolic(Heks centrumHeks, int promienWidzenia) {
+    public void odkryjOkolice(Heks centrumHeks, int promienWidzenia) {
         if (centrumHeks == null || promienWidzenia < 0) {
             return;
         }
