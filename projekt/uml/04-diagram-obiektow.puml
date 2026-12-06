@@ -1,0 +1,101 @@
+@startuml
+object "silnikGry : SilnikGry" as silnikGry {
+  numerTury = 2
+  indeksAktywnegoGracza = 0
+}
+
+object "mapaSwiata : MapaHeksagonalna" as mapaSwiata
+
+object "heksStartowy : Heks" as heksStartowy {
+  wspolrzednaQ = 0
+  wspolrzednaR = 0
+  teren = ROWNINA
+  odkryty = true
+}
+
+object "heksLasu : Heks" as heksLasu {
+  wspolrzednaQ = 1
+  wspolrzednaR = 0
+  teren = LAS
+  odkryty = true
+}
+
+object "heksGor : Heks" as heksGor {
+  wspolrzednaQ = 2
+  wspolrzednaR = 0
+  teren = GORY
+  odkryty = false
+}
+
+object "graczLudzki : Gracz" as graczLudzki {
+  nazwa = "Imperium Północy"
+  sterowanyPrzezAI = false
+}
+
+object "graczKomputerowy : Gracz" as graczKomputerowy {
+  nazwa = "Klan Wschodu"
+  sterowanyPrzezAI = true
+}
+
+object "osadaTwierdza : Osada" as osadaTwierdza {
+  nazwa = "Twierdza"
+  poziom = 1
+}
+
+object "zwiadowcaPolnocy : Zwiadowca" as zwiadowcaPolnocy {
+  identyfikator = "JEDNOSTKA-01"
+  nazwa = "Zwiadowca I"
+  punktyZycia = 80
+  atak = 12
+  obrona = 8
+  zasiegRuchu = 3
+  pozostalyRuch = 2
+  zasiegWidzenia = 2
+}
+
+object "wojownikWschodu : Wojownik" as wojownikWschodu {
+  identyfikator = "JEDNOSTKA-02"
+  nazwa = "Wojownik Wschodu"
+  punktyZycia = 100
+  atak = 18
+  obrona = 12
+  zasiegRuchu = 2
+  pozostalyRuch = 2
+  premiaAtaku = 4
+}
+
+object "technologiaRolnictwo : Technologia" as technologiaRolnictwo {
+  kod = "TECH_AGR"
+  nazwa = "Rolnictwo"
+  kosztNauki = 20
+  aktualnyPostep = 20
+}
+
+object "technologiaFortyfikacje : Technologia" as technologiaFortyfikacje {
+  kod = "TECH_FORT"
+  nazwa = "Fortyfikacje"
+  kosztNauki = 35
+  aktualnyPostep = 10
+}
+
+silnikGry --> mapaSwiata : mapa
+silnikGry --> graczLudzki : gracze[0]
+silnikGry --> graczKomputerowy : gracze[1]
+
+mapaSwiata --> heksStartowy : heksy["0,0"]
+mapaSwiata --> heksLasu : heksy["1,0"]
+mapaSwiata --> heksGor : heksy["2,0"]
+
+graczLudzki --> osadaTwierdza : osady[0]
+graczLudzki --> zwiadowcaPolnocy : jednostki[0]
+graczLudzki --> technologiaRolnictwo : zbadaneTechnologie
+graczLudzki --> technologiaFortyfikacje : aktywneBadanie
+
+graczKomputerowy --> wojownikWschodu : jednostki[0]
+
+osadaTwierdza --> heksStartowy : polozenie
+zwiadowcaPolnocy --> heksStartowy : pozycja
+wojownikWschodu --> heksLasu : pozycja
+heksStartowy --> zwiadowcaPolnocy : jednostka
+heksLasu --> wojownikWschodu : jednostka
+@enduml

@@ -10,5 +10,5 @@ Przykładowe nazewnictwo:
 01-przypadki-uzycia.puml
 02-sekwencja-<nazwa-przypadku-uzycia>.puml
 03-diagram-klas.puml
-04-diagram-obiektow.puml   (opcjonalnie)
+04-diagram-obiektow.puml   
 ```
