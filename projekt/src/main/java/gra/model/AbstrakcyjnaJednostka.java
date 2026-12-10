@@ -25,6 +25,7 @@ public abstract class AbstrakcyjnaJednostka implements Jednostka {
         this.atak = atak;
         this.obrona = obrona;
         this.zasiegRuchu = zasiegRuchu;
+        this.pozostalyRuch = zasiegRuchu;
         this.pozycja = pozycjaStartowa;
 
         if (pozycjaStartowa != null) {
@@ -99,7 +100,7 @@ public abstract class AbstrakcyjnaJednostka implements Jednostka {
         if (docelowyHeks.getJednostka() != null) {
             throw new NiedozwolonyRuchException("Docelowy heks jest juz zajety.");
         }
-        if (czyWzasiegu(docelowyHeks)) {
+        if (!czyWzasiegu(docelowyHeks)) {
             throw new NiedozwolonyRuchException("Docelowy heks znajduje sie poza zasiegiem");
         }
 
