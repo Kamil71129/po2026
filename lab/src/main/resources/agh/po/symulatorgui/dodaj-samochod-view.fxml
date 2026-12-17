@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="agh.po.symulatorgui.DodajSamochodController"
+      spacing="12">
+    <padding>
+        <Insets top="16" right="16" bottom="16" left="16"/>
+    </padding>
+
+    <GridPane hgap="10" vgap="10">
+        <Label text="Model:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+        <TextField fx:id="modelTextField" promptText="np. Golf VII" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+        <Label text="Nr rejestracyjny:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+        <TextField fx:id="registrationTextField" promptText="np. KR 55555" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+        <Label text="Prędkość max:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+        <TextField fx:id="maxSpeedTextField" promptText="np. 200" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+        <Label text="Silnik:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="engineComboBox" prefWidth="180" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+        <Label text="Liczba biegów:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="gearsComboBox" prefWidth="180" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+    </GridPane>
+
+    <HBox spacing="10" alignment="CENTER_RIGHT">
+        <Button fx:id="cancelButton" text="Anuluj" onAction="#onCancelButton"/>
+        <Button fx:id="confirmButton" text="Zatwierdź" defaultButton="true" onAction="#onConfirmButton"/>
+    </HBox>
+</VBox>

@@ -50,7 +50,21 @@ public class Pozycja {
     public String getPozycja() {
         return "(" + x + ", " + y + ")";
     }
+
+    public boolean rowna(Pozycja inna) {
+        if(inna == null){
+            return false;
+        }
+        double eps = 1e-3;
+        return Math.abs(this.x - inna.x) < eps && Math.abs(this.y - inna.y) < eps;
+    }
+
+
+
 }
+
+
+
 
 
 

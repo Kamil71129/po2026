@@ -164,7 +164,7 @@
                   style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #cbd5e1; -fx-border-radius: 10; -fx-padding: 10 14;">
                 <Label text="Samochód:" style="-fx-font-weight: bold; -fx-text-fill: #1e293b;" />
                 <ComboBox fx:id="carComboBox" prefWidth="200" />
-                <Button fx:id="addCarButton" text="Dodaj nowy"
+                <Button fx:id="addCarButton" text="Dodaj nowy" onAction="#onAddCarButton"
                         style="-fx-background-color: #2563eb; -fx-text-fill: white;" />
                 <Button fx:id="removeCarButton" text="Usuń" onAction="#onRemoveCarButton"
                         style="-fx-background-color: #ef4444; -fx-text-fill: white;" />
@@ -173,7 +173,7 @@
 
             <Pane fx:id="mapPane" VBox.vgrow="ALWAYS"
                   style="-fx-background-color: #dbeafe; -fx-background-radius: 12; -fx-border-color: #93c5fd; -fx-border-radius: 12; -fx-border-width: 2;">
-                <ImageView fx:id="carImageView" fitHeight="140" fitWidth="200" layoutX="20" layoutY="20" preserveRatio="true">
+                <ImageView fx:id="carImageView" fitHeight="112" fitWidth="140" layoutX="0" layoutY="0" preserveRatio="true">
                     <image>
                         <Image url="@/images/kia.png" />
                     </image>

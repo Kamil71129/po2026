@@ -1,6 +1,10 @@
 package agh.po.symulator;
 
-public class Samochod {
+import java.util.ArrayList;
+import java.util.List;
+
+
+public class Samochod extends Thread {
     private boolean stanWlaczenia;
     private String nrRejest;
     private String model;
@@ -9,6 +13,8 @@ public class Samochod {
     private Silnik silnik;
     private SkrzyniaBiegow skrzynia;
     private Pozycja aktualnaPozycja;
+    private final List<SamochodListener> listeners = new ArrayList<>();
+    private volatile Pozycja cel;
 
     public Samochod(String nrRejest, String model, int predkoscMax,
                     Silnik silnik, SkrzyniaBiegow skrzynia, Pozycja pozycja) {
@@ -19,18 +25,59 @@ public class Samochod {
         this.skrzynia = skrzynia;
         this.aktualnaPozycja = pozycja;
         this.stanWlaczenia = false;
+        setDaemon(true);
+        start();
     }
 
     public void wlacz() {
         silnik.uruchom();
         stanWlaczenia = true;
+        notifyListeners();
     }
 
     public void wylacz() {
         silnik.zatrzymaj();
         skrzynia.zeruj();
         stanWlaczenia = false;
+        notifyListeners();
     }
+    public void zwiekszObroty() {
+        silnik.zwiekszObroty();
+        notifyListeners();
+    }
+
+    public void zmniejszObroty() {
+        silnik.zmniejszObroty();
+        notifyListeners();
+    }
+
+    public void zwiekszBieg() {
+        skrzynia.zwiekszBieg();
+        notifyListeners();
+    }
+
+    public void zmniejszBieg() {
+        skrzynia.zmniejszBieg();
+        notifyListeners();
+    }
+
+    public void wcisnij() {
+        skrzynia.getSprzeglo().wcisnij();
+        notifyListeners();
+    }
+
+    public void zwolnij() {
+        skrzynia.getSprzeglo().zwolnij();
+        notifyListeners();
+    }
+    public void aktualizujPozycje(double dx, double dy) {
+        aktualnaPozycja.aktualizujPozycje(dx, dy);
+        notifyListeners();
+    }
+    public void jedzDo(Pozycja nowyCel) {
+        this.cel = nowyCel;
+    }
+
 
     public Silnik getSilnik() {
         return silnik;
@@ -98,9 +145,38 @@ public class Samochod {
     public boolean getStanWlaczenia() {
         return stanWlaczenia;
     }
+
+
     @Override
     public String toString() {
         return model + " [" + nrRejest + "]";
+    }
+
+
+    public void addListener(SamochodListener l) { listeners.add(l); }
+    public void removeListener(SamochodListener l)
+    { listeners.remove(l); }
+    private void notifyListeners() {
+        for (SamochodListener l : listeners) {
+            l.update();
+        }
+    }
+
+    @Override
+    public void run() {
+        double dt = 0.1;
+        while (true) {
+            Pozycja docelowa = cel;
+            if (docelowa != null && !aktualnaPozycja.rowna(docelowa)) {
+                aktualnaPozycja.przemiesc(dt, getPredkosc(), docelowa);
+                notifyListeners();
+            }
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                return;
+            }
+        }
     }
 }
 
