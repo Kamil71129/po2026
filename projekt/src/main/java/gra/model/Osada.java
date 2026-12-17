@@ -10,7 +10,7 @@ public class Osada {
 
     public Osada(String nazwa, Heks polozenie) {
 
-        if (nazwa == null || nazwa.isEmpty()) {
+        if (nazwa == null || nazwa.isBlank()) {
             throw new IllegalArgumentException("Nazwa osady nie moze być pusta.");
         }
 
@@ -39,7 +39,7 @@ public class Osada {
     }
 
     public void dodajBudynek(String nazwaBudynku) {
-        if(nazwaBudynku != null && !nazwaBudynku.isEmpty() && !budynki.contains(nazwaBudynku)) {
+        if(nazwaBudynku != null && !nazwaBudynku.isBlank() && !budynki.contains(nazwaBudynku)) {
             budynki.add(nazwaBudynku);
         }
     }

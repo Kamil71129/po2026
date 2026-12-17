@@ -81,7 +81,7 @@ else [docelowyHeks zajęty przez wrogą jednostkę]
     Silnik -> DocelowyHeks : usunJednostke()
     activate DocelowyHeks
     deactivate DocelowyHeks
-
+    opt [atak wręcz]
     Silnik -> AktywnaJednostka : przesunDo(docelowyHeks)
     activate AktywnaJednostka
     deactivate AktywnaJednostka

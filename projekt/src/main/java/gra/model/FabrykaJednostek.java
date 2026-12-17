@@ -19,6 +19,8 @@ public class FabrykaJednostek {
                return new Zwiadowca(identyfikator, pozycjaStartowa);
            case OSADNIK:
                return new Osadnik(identyfikator, pozycjaStartowa);
+            case LUCZNIK:
+                return new Lucznik(identyfikator, pozycjaStartowa);
            default:
                throw new IllegalArgumentException("Nieznany typ jednostki.");
         }

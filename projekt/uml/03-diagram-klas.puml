@@ -28,6 +28,7 @@ package "gra.model" {
     ZWIADOWCA
     WOJOWNIK
     OSADNIK
+    LUCZNIK
   }
 
   interface Obserwator {
@@ -97,6 +98,11 @@ package "gra.model" {
   class Osadnik {
     + zalozOsade(nazwaOsady: String): Osada
   }
+
+  class Lucznik {
+      - int zasiegAtaku
+      + getZasiegAtaku(): int
+    }
 
   class FabrykaJednostek {
     + {static} utworzJednostke(typJednostki: TypJednostki, identyfikator: String, pozycjaStartowa: Heks): Jednostka
@@ -199,6 +205,7 @@ package "gra.model" {
     - List<Gracz> gracze
     - KalkulatorWalki kalkulatorWalki
     - List<Obserwator> obserwatorzy
+    - Set<String> jednostkiKtoreAtakowaly
     + zarejestrujObserwatora(obserwator: Obserwator): void
     + wyrejestrujObserwatora(obserwator: Obserwator): void
     + powiadomObserwatorow(): void
@@ -227,6 +234,7 @@ package "gra.model" {
   Zwiadowca --|> AbstrakcyjnaJednostka
   Wojownik --|> AbstrakcyjnaJednostka
   Osadnik --|> AbstrakcyjnaJednostka
+  Lucznik --|> AbstrakcyjnaJednostka
   ProstaStrategiaAI ..|> StrategiaAI
   WatekTuryAI ..|> Runnable
   SilnikGry ..|> Obserwowany

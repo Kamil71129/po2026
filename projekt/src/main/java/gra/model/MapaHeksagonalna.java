@@ -10,13 +10,13 @@ public class MapaHeksagonalna {
 
     private final Map<String, Heks> heksy = new HashMap<>();
 
-    public static MapaHeksagonalna utworzMapeOkragla(int promien, TypTerenu domsylnyTeren) {
+    public static MapaHeksagonalna utworzMapeOkragla(int promien, TypTerenu domyslnyTeren) {
         MapaHeksagonalna mapa = new MapaHeksagonalna();
         for (int wspolrzednaQ = -promien; wspolrzednaQ <= promien; wspolrzednaQ++) {
             int minimalneR = Math.max(-promien, -wspolrzednaQ - promien);
-            int maksymalneR = Math.min(promien, wspolrzednaQ + promien);
+            int maksymalneR = Math.min(promien, -wspolrzednaQ + promien);
             for(int wspolrzednaR = minimalneR; wspolrzednaR <= maksymalneR; wspolrzednaR++) {
-                mapa.dodajHeks(new Heks(wspolrzednaQ, wspolrzednaR, domsylnyTeren));
+                mapa.dodajHeks(new Heks(wspolrzednaQ, wspolrzednaR, domyslnyTeren));
             }
         }
         return mapa;
