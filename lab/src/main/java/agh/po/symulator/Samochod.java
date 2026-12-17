@@ -48,15 +48,14 @@ public class Samochod {
         return silnik.getWaga() + skrzynia.getWaga() + skrzynia.getSprzeglo().getWaga();
     }
 
-
-    public String toString() {
-        return model + " [" + nrRejest + "]"
-                + " wlaczony: " + stanWlaczenia
-                + " obroty: " + silnik.getObroty()
-                + " bieg: " + skrzynia.getAktualnyBieg()
-                + " sprzeglo wcisniete: " + skrzynia.getSprzeglo().wcisniete()
-                + " pozycja: " + aktualnaPozycja.getPozycja();
+    public double getPredkosc() {
+        if (!stanWlaczenia || skrzynia.getAktualnyBieg() == 0) {
+            return 0;
+        }
+        double v = silnik.getObroty() * skrzynia.getAktualnyBieg() * 0.01;
+        return Math.min(v, predkoscMax);
     }
+
 
     public static void main(String[] args) {
         Sprzeglo sprzeglo = new Sprzeglo("Sprzeglo LUK", 8.5, 900);
@@ -85,6 +84,23 @@ public class Samochod {
 
         auto.wylacz();
         System.out.println(auto);
+    }
+
+    public String getModel() {
+        return model;
+    }
+
+    public String getNrRejest() {
+        return nrRejest;
+    }
+
+
+    public boolean getStanWlaczenia() {
+        return stanWlaczenia;
+    }
+    @Override
+    public String toString() {
+        return model + " [" + nrRejest + "]";
     }
 }
 
