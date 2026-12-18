@@ -82,11 +82,10 @@ public abstract class AbstrakcyjnaJednostka implements Jednostka {
             return false;
         }
         int odleglosc = pozycja.obliczOdlegloscDo(docelowyHeks);
-        if (odleglosc <= 0 ) {
+        if (odleglosc != 1) {
             return false;
         }
-        long wymaganyRuch = (long) odleglosc * docelowyHeks.getTeren().getKosztRuchu();
-        return wymaganyRuch <= pozostalyRuch;
+        return docelowyHeks.getTeren().getKosztRuchu() <= pozostalyRuch;
     }
 
     @Override
@@ -104,7 +103,7 @@ public abstract class AbstrakcyjnaJednostka implements Jednostka {
             throw new NiedozwolonyRuchException("Docelowy heks znajduje sie poza zasiegiem");
         }
 
-        int kosztRuchu = pozycja.obliczOdlegloscDo(docelowyHeks) * docelowyHeks.getTeren().getKosztRuchu();
+        int kosztRuchu = docelowyHeks.getTeren().getKosztRuchu();
         pozycja.usunJednostke();
         pozycja = docelowyHeks;
         pozycja.setJednostka(this);

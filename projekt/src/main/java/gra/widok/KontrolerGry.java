@@ -195,12 +195,11 @@ public class KontrolerGry {
                 }
             }
             case "zaloz" -> {
-                if (czesci.length < 3) {
+                if (czesci.length != 3) {
                     widokGry.wyswietlBlad("Uzycie: zaloz <ID_osadnika> <nazwa_osady>");
                     return true;
                 }
-                String nazwaOsady = zlaczArgumenty(czesci, 2);
-                zalozOsade(czesci[1].toUpperCase(Locale.ROOT), nazwaOsady);
+                zalozOsade(czesci[1].toUpperCase(Locale.ROOT), czesci[2]);
             }
             case "rozbuduj" -> {
                 if (czesci.length < 2) {
