@@ -16,6 +16,7 @@ public class Osadnik extends AbstrakcyjnaJednostka{
         }
         Osada nowaOsada = new Osada(nazwaOsady, aktualnaPozycja);
         aktualnaPozycja.usunJednostke();
+        wyczyscPozycje();
         return nowaOsada;
     }
 }

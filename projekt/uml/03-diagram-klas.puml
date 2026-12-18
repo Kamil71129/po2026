@@ -29,6 +29,8 @@ package "gra.model" {
     WOJOWNIK
     OSADNIK
     LUCZNIK
+    + getKosztRekrutacji(): Map<TypZasobu, Integer>
+    + getWymaganaTechnologia(): String
   }
 
   interface Obserwator {
@@ -55,6 +57,7 @@ package "gra.model" {
     + otrzymajObrazenia(iloscObrazen: int): void
     + czyZyje(): boolean
     + odnowRuch(): void
+    + odtworzStan(punktyZycia: int, pozostalyRuch: int): void
   }
 
   interface StrategiaAI {
@@ -83,6 +86,7 @@ package "gra.model" {
     + otrzymajObrazenia(iloscObrazen: int): void
     + czyZyje(): boolean
     + odnowRuch(): void
+    + odtworzStan(punktyZycia: int, pozostalyRuch: int): void
   }
 
   class Zwiadowca {
@@ -110,6 +114,7 @@ package "gra.model" {
 
   class KalkulatorWalki {
     + obliczObrazenia(atakujacy: Jednostka, obronca: Jednostka, teren: TypTerenu): int
+    + obliczObrazenia(atakujacy: Jednostka, obronca: Jednostka, teren: TypTerenu, bonusAtakuTechnologii: int, bonusObronyTechnologii: int): int
   }
 
   class ProstaStrategiaAI {
@@ -122,6 +127,7 @@ package "gra.model" {
     + getSilnikGry(): SilnikGry
     + getStrategiaAI(): StrategiaAI
     + uruchomTureAsynchronicznie(): void
+    + poczekajNaZakonczenie(): void
     + run(): void
   }
 
@@ -158,7 +164,10 @@ package "gra.model" {
     + getPoziom(): int
     + getPolozenie(): Heks
     + getBudynki(): List<String>
+    + dodajBudynek(nazwaBudynku: String): void
     + rozbuduj(): void
+    + obliczKosztRozbudowy(): Map<TypZasobu, Integer>
+    + obliczKosztBudynku(): Map<TypZasobu, Integer>
     + obliczPrzychod(): Map<TypZasobu, Integer>
   }
 
@@ -175,6 +184,16 @@ package "gra.model" {
     + getWymaganeKody(): Set<String>
     + dodajPostep(punktyNauki: int): void
     + czyZbadana(): boolean
+    + czySpelniaWymagania(zbadaneTechnologie: Set<Technologia>): boolean
+  }
+
+  class DrzewkoTechnologii {
+    + utworzTechnologie(kod: String): Technologia
+    + pobierzWszystkieTechnologie(): List<Technologia>
+    + pobierzDostepneDoBadania(gracz: Gracz): List<Technologia>
+    + czyZbadanoWszystkie(gracz: Gracz): boolean
+    + pobierzOpisEfektu(kod: String): String
+    + getLiczbaTechnologii(): int
   }
 
   class Gracz {
@@ -192,24 +211,41 @@ package "gra.model" {
     + getJednostki(): List<Jednostka>
     + getZbadaneTechnologie(): Set<Technologia>
     + getAktywneBadanie(): Technologia
+    + czyZbadanoTechnologie(kod: String): boolean
+    + ustawAktywneBadanie(technologia: Technologia): void
+    + dodajOsade(osada: Osada): void
+    + usunOsade(osada: Osada): void
+    + dodajJednostke(jednostka: Jednostka): void
+    + usunJednostke(jednostka: Jednostka): void
+    + czyPosiadaZasoby(koszt: Map<TypZasobu, Integer>): boolean
+    + zuzyjZasoby(koszt: Map<TypZasobu, Integer>): void
     + dodajZasoby(przychod: Map<TypZasobu, Integer>): void
     + wykonajPostepBadan(): void
     + odblokujTechnologie(technologia: Technologia): void
     + odnowPunktyRuchuJednostek(): void
+    + maAktywneSily(): boolean
   }
 
   class SilnikGry {
     - int numerTury
     - int indeksAktywnegoGracza
+    - Gracz zwyciezca
+    - String powodZwyciestwa
     - MapaHeksagonalna mapa
     - List<Gracz> gracze
     - KalkulatorWalki kalkulatorWalki
+    - DrzewkoTechnologii drzewkoTechnologii
     - List<Obserwator> obserwatorzy
     - Set<String> jednostkiKtoreAtakowaly
     + zarejestrujObserwatora(obserwator: Obserwator): void
     + wyrejestrujObserwatora(obserwator: Obserwator): void
     + powiadomObserwatorow(): void
     + wykonajRuchLubAtak(identyfikatorJednostki: String, wspolrzednaQ: int, wspolrzednaR: int): void
+    + zalozOsade(identyfikatorOsadnika: String, nazwaOsady: String): Osada
+    + rozbudujOsade(nazwaOsady: String): void
+    + zbudujBudynek(nazwaOsady: String, nazwaBudynku: String): void
+    + rekrutujJednostke(nazwaOsady: String, typJednostki: TypJednostki): Jednostka
+    + rozpocznijBadanie(kodTechnologii: String): void
     + zakonczTure(): boolean
     + przejdzDoKolejnegoGracza(): void
     + wykonajZsynchronizowanaAkcjeAI(strategiaAI: StrategiaAI): void
@@ -218,6 +254,12 @@ package "gra.model" {
     + getAktywnyGracz(): Gracz
     + getMapa(): MapaHeksagonalna
     + getGracze(): List<Gracz>
+    + getDrzewkoTechnologii(): DrzewkoTechnologii
+    + czyGraZakonczona(): boolean
+    + getZwyciezca(): Gracz
+    + getPowodZwyciestwa(): String
+    + getOstatnieZdarzenia(): List<String>
+    + pobierzIOczyscZdarzenia(): List<String>
   }
 
   class NiedozwolonyRuchException {
@@ -250,9 +292,11 @@ package "gra.model" {
 
   SilnikGry "1" *-- "1" MapaHeksagonalna
   SilnikGry "1" *-- "1" KalkulatorWalki
+  SilnikGry "1" *-- "1" DrzewkoTechnologii
   SilnikGry "1" o-- "2..*" Gracz
   SilnikGry "1" o-- "*" Obserwator
   SilnikGry ..> NiedozwolonyRuchException : rzuca
+  DrzewkoTechnologii ..> Technologia : tworzy
 
   MapaHeksagonalna "1" *-- "1..*" Heks
   Heks --> TypTerenu
@@ -311,10 +355,14 @@ package "gra.persystencja" {
     - boolean sterowanyPrzezAI
     - Map<String, Integer> zasoby
     - Set<String> kodyZbadanychTechnologii
+    - String kodAktywnegoBadania
+    - int postepAktywnegoBadania
     + getNazwa(): String
     + isSterowanyPrzezAI(): boolean
     + getZasoby(): Map<String, Integer>
     + getKodyZbadanychTechnologii(): Set<String>
+    + getKodAktywnegoBadania(): String
+    + getPostepAktywnegoBadania(): int
   }
 
   class JednostkaDane {
@@ -349,6 +397,11 @@ package "gra.persystencja" {
     + getBudynki(): List<String>
   }
 
+  class BladPersystencjiException {
+    + BladPersystencjiException(wiadomosc: String)
+    + BladPersystencjiException(wiadomosc: String, przyczyna: Throwable)
+  }
+
   note bottom of StanGryDane
     Płaskie klasy danych (DTO) zapobiegają duplikacji
     współdzielonych referencji (Heks <-> Jednostka, Osada -> Heks)
@@ -358,6 +411,7 @@ package "gra.persystencja" {
   StanGryZapisJson ..|> RepozytoriumStanuGry
   StanGryZapisJson ..> SilnikGry : konwertuje
   StanGryZapisJson ..> StanGryDane : zapisuje i odczytuje
+  StanGryZapisJson ..> BladPersystencjiException : rzuca
   StanGryDane "1" *-- "*" HeksDane
   StanGryDane "1" *-- "*" GraczDane
   StanGryDane "1" *-- "*" JednostkaDane
@@ -369,33 +423,52 @@ package "gra.widok" {
     + wyswietlStanGry(): void
     + wyswietlKomunikat(komunikat: String): void
     + wyswietlBlad(komunikatBledu: String): void
+    + wyswietlDrzewkoTechnologii(): void
+    + wyswietlPomoc(): void
+    + ustawSilnikGry(silnikGry: SilnikGry): void
   }
 
   class WidokKonsolowy {
     - SilnikGry silnikGry
     + getSilnikGry(): SilnikGry
+    + ustawSilnikGry(silnikGry: SilnikGry): void
     + aktualizuj(): void
     + wyswietlStanGry(): void
     + wyswietlKomunikat(komunikat: String): void
     + wyswietlBlad(komunikatBledu: String): void
+    + wyswietlDrzewkoTechnologii(): void
+    + wyswietlPomoc(): void
   }
 
   class KontrolerGry {
     - SilnikGry silnikGry
     - WidokGry widokGry
     - RepozytoriumStanuGry repozytoriumStanuGry
+    - StrategiaAI strategiaAI
     - WatekTuryAI watekTuryAI
     + getSilnikGry(): SilnikGry
     + getWidokGry(): WidokGry
     + wykonajRuchLubAtak(identyfikatorJednostki: String, wspolrzednaQ: int, wspolrzednaR: int): void
+    + zalozOsade(identyfikatorOsadnika: String, nazwaOsady: String): void
+    + rozbudujOsade(nazwaOsady: String): void
+    + zbudujBudynek(nazwaOsady: String, nazwaBudynku: String): void
+    + rekrutujJednostke(nazwaOsady: String, typJednostki: TypJednostki): void
+    + rozpocznijBadanie(kodTechnologii: String): void
     + zakonczTure(): void
     + zapiszStanGry(): void
     + wczytajStanGry(): void
+    + przetworzKomende(linia: String): boolean
+  }
+
+  class MenuKonsolowe {
+    - KontrolerGry kontroler
+    + uruchom(): void
   }
 
   WidokGry --|> Obserwator
   WidokKonsolowy ..|> WidokGry
   WidokKonsolowy --> SilnikGry
+  MenuKonsolowe --> KontrolerGry
   KontrolerGry --> SilnikGry
   KontrolerGry --> WidokGry
   KontrolerGry --> RepozytoriumStanuGry

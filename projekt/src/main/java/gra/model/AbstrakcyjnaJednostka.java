@@ -11,7 +11,7 @@ public abstract class AbstrakcyjnaJednostka implements Jednostka {
     private Heks pozycja;
 
     protected AbstrakcyjnaJednostka(
-            String indentyfikator,
+            String identyfikator,
             String nazwa,
             int punktyZycia,
             int atak,
@@ -19,7 +19,7 @@ public abstract class AbstrakcyjnaJednostka implements Jednostka {
             int zasiegRuchu,
             Heks pozycjaStartowa
     ) {
-        this.identyfikator = indentyfikator;
+        this.identyfikator = identyfikator;
         this.nazwa = nazwa;
         this.punktyZycia = punktyZycia;
         this.atak = atak;
@@ -126,5 +126,20 @@ public abstract class AbstrakcyjnaJednostka implements Jednostka {
     @Override
     public void odnowRuch() {
         pozostalyRuch = zasiegRuchu;
+    }
+
+    public void odtworzStan(int punktyZycia, int pozostalyRuch) {
+        if (punktyZycia < 0) {
+            throw new IllegalArgumentException("Punkty zycia nie moga byc ujemne.");
+        }
+        if (pozostalyRuch < 0 || pozostalyRuch > zasiegRuchu) {
+            throw new IllegalArgumentException("Pozostaly ruch musi miescic sie w zakresie 0.." + zasiegRuchu);
+        }
+        this.punktyZycia = punktyZycia;
+        this.pozostalyRuch = pozostalyRuch;
+    }
+
+    protected void wyczyscPozycje() {
+        this.pozycja = null;
     }
 }
