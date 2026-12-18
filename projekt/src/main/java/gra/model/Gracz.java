@@ -9,7 +9,7 @@ public class Gracz {
     private final List<Osada> osady = new ArrayList<>();
     private final List<Jednostka> jednostki = new ArrayList<>();
     private final Set<Technologia> zbadaneTechnologie = new HashSet<>();
-    private Technologia aktywneBadania;
+    private Technologia aktywneBadanie;
 
     public Gracz(String nazwa, boolean sterowanyPrzezAI) {
         if (nazwa == null || nazwa.isBlank()) {
@@ -46,12 +46,34 @@ public class Gracz {
         return Collections.unmodifiableSet(zbadaneTechnologie);
     }
 
-    public Technologia getAktywneBadania() {
-        return aktywneBadania;
+    public Technologia getAktywneBadanie() {
+        return aktywneBadanie;
+    }
+
+    public boolean czyZbadanoTechnologie(String kod) {
+        if (kod == null || kod.isBlank()) {
+            return false;
+        }
+        for (Technologia technologia : zbadaneTechnologie) {
+            if (technologia.getKod().equals(kod)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public void ustawAktywneBadanie(Technologia technologia) {
-        this.aktywneBadania = technologia;
+        if (technologia == null) {
+            this.aktywneBadanie = null;
+            return;
+        }
+        if (czyZbadanoTechnologie(technologia.getKod())) {
+            throw new NiedozwolonyRuchException("Technologia " + technologia.getNazwa() + " zostala juz zbadana.");
+        }
+        if (!technologia.czySpelniaWymagania(zbadaneTechnologie)) {
+            throw new NiedozwolonyRuchException("Nie spelniono wymagan wstepnych dla technologii: " + technologia.getNazwa());
+        }
+        this.aktywneBadanie = technologia;
     }
 
     public void dodajOsade(Osada osada) {
@@ -60,9 +82,46 @@ public class Gracz {
         }
     }
 
+    public void usunOsade(Osada osada) {
+        osady.remove(osada);
+    }
+
     public void dodajJednostke(Jednostka jednostka) {
         if (jednostka != null && !jednostki.contains(jednostka)) {
             jednostki.add(jednostka);
+        }
+    }
+
+    public void usunJednostke(Jednostka jednostka) {
+        jednostki.remove(jednostka);
+    }
+
+    public boolean czyPosiadaZasoby(Map<TypZasobu, Integer> koszt) {
+        if (koszt == null) {
+            return true;
+        }
+        for (Map.Entry<TypZasobu, Integer> wpis : koszt.entrySet()) {
+            int wymagane = wpis.getValue();
+            if (wymagane > 0 && zasoby.getOrDefault(wpis.getKey(), 0) < wymagane) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public void zuzyjZasoby(Map<TypZasobu, Integer> koszt) {
+        if (!czyPosiadaZasoby(koszt)) {
+            throw new NiedozwolonyRuchException("Brak wystarczajacych zasobow do wykonania tej akcji.");
+        }
+        if (koszt == null) {
+            return;
+        }
+        for (Map.Entry<TypZasobu, Integer> wpis : koszt.entrySet()) {
+            int wymagane = wpis.getValue();
+            if (wymagane > 0) {
+                int aktualnaWartosc = zasoby.getOrDefault(wpis.getKey(), 0);
+                zasoby.put(wpis.getKey(), aktualnaWartosc - wymagane);
+            }
         }
     }
 
@@ -77,23 +136,20 @@ public class Gracz {
     }
 
     public void wykonajPostepBadan() {
-        if (aktywneBadania == null) {
+        if (aktywneBadanie == null) {
             return;
         }
         int dostepnaNauka = zasoby.getOrDefault(TypZasobu.NAUKA, 0);
-        if (dostepnaNauka <= 0) {
-            return;
+        int brakujacaNauka = Math.max(0, aktywneBadanie.getKosztNauki() - aktywneBadanie.getAktualnyPostep());
+        int doZuzycia = Math.min(dostepnaNauka, brakujacaNauka);
+
+        if (doZuzycia > 0) {
+            aktywneBadanie.dodajPostep(doZuzycia);
+            zasoby.put(TypZasobu.NAUKA, dostepnaNauka - doZuzycia);
         }
-
-        int brakujacyPostep = aktywneBadania.getKosztNauki() - aktywneBadania.getPostepNauki();
-        int zuzytaNauka = Math.min(dostepnaNauka, brakujacyPostep);
-
-        aktywneBadania.dodajPunktNauki(zuzytaNauka);
-        zasoby.put(TypZasobu.NAUKA, dostepnaNauka - zuzytaNauka);
-
-        if(aktywneBadania.czyZbadana()) {
-            odblokujTechnologie(aktywneBadania);
-            aktywneBadania = null;
+        if (aktywneBadanie.czyZbadana()) {
+            odblokujTechnologie(aktywneBadanie);
+            aktywneBadanie = null;
         }
     }
 
@@ -107,6 +163,18 @@ public class Gracz {
         for (Jednostka jednostka : jednostki) {
             jednostka.odnowRuch();
         }
+    }
+
+    public boolean maAktywneSily() {
+        if (!osady.isEmpty()) {
+            return true;
+        }
+        for (Jednostka jednostka : jednostki) {
+            if (jednostka.czyZyje()) {
+                return true;
+            }
+        }
+        return false;
     }
 
 }

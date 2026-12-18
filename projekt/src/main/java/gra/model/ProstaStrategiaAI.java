@@ -1,17 +1,28 @@
 package gra.model;
 
+import java.util.ArrayList;
 import java.util.List;
 
-public class ProstaStrategiaAI implements StrategiaAI{
+public class ProstaStrategiaAI implements StrategiaAI {
     @Override
     public void wykonajDecyzje(SilnikGry silnikGry, Gracz graczKomputerowy) {
         if (silnikGry == null || graczKomputerowy == null) {
             throw new IllegalArgumentException("Silnik gry i gracz AI nie moga byc puste.");
         }
+        if (silnikGry.czyGraZakonczona()) {
+            return;
+        }
+
+        wybierzBadanieJesliBrak(silnikGry, graczKomputerowy);
+        sprobujZalozycOsade(silnikGry, graczKomputerowy);
+        sprobujZrekrutowacLubRozbudowac(silnikGry, graczKomputerowy);
 
         MapaHeksagonalna mapa = silnikGry.getMapa();
 
-        for (Jednostka jednostka : graczKomputerowy.getJednostki()) {
+        for (Jednostka jednostka : new ArrayList<>(graczKomputerowy.getJednostki())) {
+            if (silnikGry.czyGraZakonczona()) {
+                return;
+            }
             if (!jednostka.czyZyje() || jednostka.getPozycja() == null) {
                 continue;
             }
@@ -44,7 +55,65 @@ public class ProstaStrategiaAI implements StrategiaAI{
             }
         }
 
-        silnikGry.zakonczTure();
+        if (!silnikGry.czyGraZakonczona()) {
+            silnikGry.zakonczTure();
+        }
+    }
+
+    private void wybierzBadanieJesliBrak(SilnikGry silnikGry, Gracz graczAI) {
+        if (graczAI.getAktywneBadanie() != null) {
+            return;
+        }
+        List<Technologia> dostepne = silnikGry.getDrzewkoTechnologii().pobierzDostepneDoBadania(graczAI);
+        if (!dostepne.isEmpty()) {
+            try {
+                silnikGry.rozpocznijBadanie(dostepne.get(0).getKod());
+            } catch (NiedozwolonyRuchException ignored) {
+                // Brak mozliwosci rozpoczecia badania
+            }
+        }
+    }
+
+    private void sprobujZalozycOsade(SilnikGry silnikGry, Gracz graczAI) {
+        for (Jednostka jednostka : new ArrayList<>(graczAI.getJednostki())) {
+            if (jednostka instanceof Osadnik && jednostka.getPozycja() != null) {
+                String nazwa = "Osada-AI-" + (graczAI.getOsady().size() + 1);
+                try {
+                    silnikGry.zalozOsade(jednostka.getIdentyfikator(), nazwa);
+                } catch (NiedozwolonyRuchException ignored) {
+                    // Pole zajete przez inna osade lub teren nieodpowiedni
+                }
+            }
+        }
+    }
+
+    private void sprobujZrekrutowacLubRozbudowac(SilnikGry silnikGry, Gracz graczAI) {
+        if (graczAI.getOsady().isEmpty()) {
+            return;
+        }
+        Osada glownaOsada = graczAI.getOsady().get(0);
+
+        if (graczAI.getJednostki().size() < 4) {
+            TypJednostki typDoRekrutacji = graczAI.czyZbadanoTechnologie(DrzewkoTechnologii.KOD_LUCZNICTWO)
+                    ? TypJednostki.LUCZNIK
+                    : TypJednostki.WOJOWNIK;
+            if (graczAI.czyPosiadaZasoby(typDoRekrutacji.getKosztRekrutacji())) {
+                try {
+                    silnikGry.rekrutujJednostke(glownaOsada.getNazwa(), typDoRekrutacji);
+                    return;
+                } catch (NiedozwolonyRuchException ignored) {
+                    // Brak wolnego pola przy osadzie
+                }
+            }
+        }
+
+        if (graczAI.czyPosiadaZasoby(glownaOsada.obliczKosztRozbudowy())) {
+            try {
+                silnikGry.rozbudujOsade(glownaOsada.getNazwa());
+            } catch (NiedozwolonyRuchException ignored) {
+                // Nie udalo sie rozbudowac osady
+            }
+        }
     }
 
     private Heks znajdzWrogaWZasiegu(MapaHeksagonalna mapa, Gracz graczAI, Jednostka jednostka) {

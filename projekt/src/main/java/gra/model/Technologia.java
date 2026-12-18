@@ -6,15 +6,15 @@ public class Technologia {
     private final String kod;
     private final String nazwa;
     private final int kosztNauki;
-    private int postepNauki;
+    private int aktualnyPostep;
     private final Set<String> wymaganeKody;
 
     public Technologia(String kod, String nazwa, int kosztNauki, Set<String> wymaganeKody) {
         if (kod == null || kod.isBlank()) {
-            throw new IllegalArgumentException("Kod technologi nie moze byc pusty");
+            throw new IllegalArgumentException("Kod technologii nie moze byc pusty.");
         }
         if (nazwa == null || nazwa.isBlank()) {
-            throw new IllegalArgumentException("Nazwa technologii nie moze byc pusta");
+            throw new IllegalArgumentException("Nazwa technologii nie moze byc pusta.");
         }
         if (kosztNauki <= 0) {
             throw new IllegalArgumentException("Koszt nauki musi byc dodatni.");
@@ -22,7 +22,7 @@ public class Technologia {
         this.kod = kod;
         this.nazwa = nazwa;
         this.kosztNauki = kosztNauki;
-        this.postepNauki = 0;
+        this.aktualnyPostep = 0;
         this.wymaganeKody = wymaganeKody == null
                 ? new HashSet<>()
                 : new HashSet<>(wymaganeKody);
@@ -40,8 +40,8 @@ public class Technologia {
         return kosztNauki;
     }
 
-    public int getPostepNauki() {
-        return postepNauki;
+    public int getAktualnyPostep() {
+        return aktualnyPostep;
     }
 
     public Set<String> getWymaganeKody() {
@@ -49,13 +49,45 @@ public class Technologia {
     }
 
     public boolean czyZbadana() {
-        return postepNauki >= kosztNauki;
+        return aktualnyPostep >= kosztNauki;
     }
 
-    public void dodajPunktNauki(int punkty) {
-        if (punkty > 0 && !czyZbadana()) {
-            postepNauki = Math.min(kosztNauki, postepNauki + punkty);
+    public void dodajPostep(int punktyNauki) {
+        if (punktyNauki > 0 && !czyZbadana()) {
+            aktualnyPostep = Math.min(kosztNauki, aktualnyPostep + punktyNauki);
         }
+    }
+
+    public boolean czySpelniaWymagania(Set<Technologia> zbadaneTechnologie) {
+        if (wymaganeKody.isEmpty()) {
+            return true;
+        }
+        if (zbadaneTechnologie == null) {
+            return false;
+        }
+        Set<String> zbadaneKody = new HashSet<>();
+        for (Technologia technologia : zbadaneTechnologie) {
+            if (technologia != null) {
+                zbadaneKody.add(technologia.getKod());
+            }
+        }
+        return zbadaneKody.containsAll(wymaganeKody);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof Technologia other)) {
+            return false;
+        }
+        return kod.equals(other.kod);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(kod);
     }
 }
 

@@ -13,13 +13,23 @@ public class TechnologiaTest {
         assertEquals(0, tech.getWymaganeKody().size());
         assertFalse(tech.czyZbadana());
 
-        tech.dodajPunktNauki(7);
-        assertEquals(7, tech.getPostepNauki());
+        tech.dodajPostep(7);
+        assertEquals(7, tech.getAktualnyPostep());
         assertFalse(tech.czyZbadana());
 
-        tech.dodajPunktNauki(50);
-        assertEquals(20, tech.getPostepNauki());
+        tech.dodajPostep(50);
+        assertEquals(20, tech.getAktualnyPostep());
         assertTrue(tech.czyZbadana());
+    }
+
+    @Test
+    public void sprawdzanieWymaganWstepnychTechnologii() {
+        Technologia rolnictwo = new Technologia("TECH_AGR", "Rolnictwo", 15, Set.of());
+        Technologia lucznictwo = new Technologia("TECH_LUCZ", "Lucznictwo", 20, Set.of("TECH_AGR"));
+
+        assertTrue(rolnictwo.czySpelniaWymagania(Set.of()));
+        assertFalse(lucznictwo.czySpelniaWymagania(Set.of()));
+        assertTrue(lucznictwo.czySpelniaWymagania(Set.of(rolnictwo)));
     }
 
     @Test(expected = IllegalArgumentException.class)

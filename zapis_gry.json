@@ -1,0 +1,320 @@
+{
+  "numerTury": 2,
+  "indeksAktywnegoGracza": 0,
+  "heksy": [
+    {
+      "wspolrzednaQ": 2,
+      "wspolrzednaR": -2,
+      "typTerenu": "WODA",
+      "odkryty": false
+    },
+    {
+      "wspolrzednaQ": 2,
+      "wspolrzednaR": -1,
+      "typTerenu": "LAS",
+      "odkryty": false
+    },
+    {
+      "wspolrzednaQ": 1,
+      "wspolrzednaR": -2,
+      "typTerenu": "LAS",
+      "odkryty": true
+    },
+    {
+      "wspolrzednaQ": 1,
+      "wspolrzednaR": -3,
+      "typTerenu": "LAS",
+      "odkryty": false
+    },
+    {
+      "wspolrzednaQ": -2,
+      "wspolrzednaR": -1,
+      "typTerenu": "LAS",
+      "odkryty": true
+    },
+    {
+      "wspolrzednaQ": 3,
+      "wspolrzednaR": -3,
+      "typTerenu": "LAS",
+      "odkryty": false
+    },
+    {
+      "wspolrzednaQ": 1,
+      "wspolrzednaR": -1,
+      "typTerenu": "ROWNINA",
+      "odkryty": true
+    },
+    {
+      "wspolrzednaQ": 3,
+      "wspolrzednaR": -2,
+      "typTerenu": "ROWNINA",
+      "odkryty": false
+    },
+    {
+      "wspolrzednaQ": 3,
+      "wspolrzednaR": -1,
+      "typTerenu": "GORY",
+      "odkryty": true
+    },
+    {
+      "wspolrzednaQ": 0,
+      "wspolrzednaR": -3,
+      "typTerenu": "ROWNINA",
+      "odkryty": false
+    },
+    {
+      "wspolrzednaQ": 0,
+      "wspolrzednaR": 0,
+      "typTerenu": "ROWNINA",
+      "odkryty": true
+    },
+    {
+      "wspolrzednaQ": 0,
+      "wspolrzednaR": 1,
+      "typTerenu": "LAS",
+      "odkryty": true
+    },
+    {
+      "wspolrzednaQ": 1,
+      "wspolrzednaR": 0,
+      "typTerenu": "ROWNINA",
+      "odkryty": true
+    },
+    {
+      "wspolrzednaQ": 0,
+      "wspolrzednaR": -1,
+      "typTerenu": "LAS",
+      "odkryty": true
+    },
+    {
+      "wspolrzednaQ": 0,
+      "wspolrzednaR": 2,
+      "typTerenu": "WODA",
+      "odkryty": false
+    },
+    {
+      "wspolrzednaQ": 1,
+      "wspolrzednaR": 1,
+      "typTerenu": "ROWNINA",
+      "odkryty": false
+    },
+    {
+      "wspolrzednaQ": 2,
+      "wspolrzednaR": 0,
+      "typTerenu": "ROWNINA",
+      "odkryty": true
+    },
+    {
+      "wspolrzednaQ": 0,
+      "wspolrzednaR": -2,
+      "typTerenu": "ROWNINA",
+      "odkryty": true
+    },
+    {
+      "wspolrzednaQ": 0,
+      "wspolrzednaR": 3,
+      "typTerenu": "ROWNINA",
+      "odkryty": false
+    },
+    {
+      "wspolrzednaQ": 1,
+      "wspolrzednaR": 2,
+      "typTerenu": "ROWNINA",
+      "odkryty": false
+    },
+    {
+      "wspolrzednaQ": 2,
+      "wspolrzednaR": -3,
+      "typTerenu": "ROWNINA",
+      "odkryty": false
+    },
+    {
+      "wspolrzednaQ": 2,
+      "wspolrzednaR": 1,
+      "typTerenu": "ROWNINA",
+      "odkryty": true
+    },
+    {
+      "wspolrzednaQ": 3,
+      "wspolrzednaR": 0,
+      "typTerenu": "ROWNINA",
+      "odkryty": true
+    },
+    {
+      "wspolrzednaQ": -3,
+      "wspolrzednaR": 3,
+      "typTerenu": "ROWNINA",
+      "odkryty": false
+    },
+    {
+      "wspolrzednaQ": -3,
+      "wspolrzednaR": 2,
+      "typTerenu": "WODA",
+      "odkryty": true
+    },
+    {
+      "wspolrzednaQ": -2,
+      "wspolrzednaR": 3,
+      "typTerenu": "LAS",
+      "odkryty": false
+    },
+    {
+      "wspolrzednaQ": -2,
+      "wspolrzednaR": 0,
+      "typTerenu": "ROWNINA",
+      "odkryty": true
+    },
+    {
+      "wspolrzednaQ": -1,
+      "wspolrzednaR": -2,
+      "typTerenu": "ROWNINA",
+      "odkryty": true
+    },
+    {
+      "wspolrzednaQ": -1,
+      "wspolrzednaR": 1,
+      "typTerenu": "GORY",
+      "odkryty": true
+    },
+    {
+      "wspolrzednaQ": -1,
+      "wspolrzednaR": -1,
+      "typTerenu": "ROWNINA",
+      "odkryty": true
+    },
+    {
+      "wspolrzednaQ": -1,
+      "wspolrzednaR": 0,
+      "typTerenu": "ROWNINA",
+      "odkryty": true
+    },
+    {
+      "wspolrzednaQ": -3,
+      "wspolrzednaR": 1,
+      "typTerenu": "LAS",
+      "odkryty": true
+    },
+    {
+      "wspolrzednaQ": -2,
+      "wspolrzednaR": 2,
+      "typTerenu": "ROWNINA",
+      "odkryty": true
+    },
+    {
+      "wspolrzednaQ": -1,
+      "wspolrzednaR": 3,
+      "typTerenu": "WODA",
+      "odkryty": false
+    },
+    {
+      "wspolrzednaQ": -3,
+      "wspolrzednaR": 0,
+      "typTerenu": "WODA",
+      "odkryty": true
+    },
+    {
+      "wspolrzednaQ": -2,
+      "wspolrzednaR": 1,
+      "typTerenu": "ROWNINA",
+      "odkryty": true
+    },
+    {
+      "wspolrzednaQ": -1,
+      "wspolrzednaR": 2,
+      "typTerenu": "ROWNINA",
+      "odkryty": true
+    }
+  ],
+  "gracze": [
+    {
+      "nazwa": "Imperium Polnocy",
+      "sterowanyPrzezAI": false,
+      "zasoby": {
+        "ZLOTO": 13,
+        "NAUKA": 3,
+        "PRODUKCJA": 20,
+        "ZYWNOSC": 6
+      },
+      "kodyZbadanychTechnologii": [],
+      "postepAktywnegoBadania": 0
+    },
+    {
+      "nazwa": "Klan Wschodu",
+      "sterowanyPrzezAI": true,
+      "zasoby": {
+        "ZLOTO": 13,
+        "NAUKA": 0,
+        "PRODUKCJA": 15,
+        "ZYWNOSC": 6
+      },
+      "kodyZbadanychTechnologii": [],
+      "kodAktywnegoBadania": "TECH_AGR",
+      "postepAktywnegoBadania": 3
+    }
+  ],
+  "jednostki": [
+    {
+      "identyfikator": "WOJ-1",
+      "typJednostki": "WOJOWNIK",
+      "nazwaWlasciciela": "Imperium Polnocy",
+      "punktyZycia": 99,
+      "pozostalyRuch": 2,
+      "pozycjaQ": 0,
+      "pozycjaR": 0
+    },
+    {
+      "identyfikator": "ZWI-2",
+      "typJednostki": "ZWIADOWCA",
+      "nazwaWlasciciela": "Imperium Polnocy",
+      "punktyZycia": 80,
+      "pozostalyRuch": 3,
+      "pozycjaQ": -1,
+      "pozycjaR": 0
+    },
+    {
+      "identyfikator": "OSA-3",
+      "typJednostki": "OSADNIK",
+      "nazwaWlasciciela": "Imperium Polnocy",
+      "punktyZycia": 60,
+      "pozostalyRuch": 2,
+      "pozycjaQ": -2,
+      "pozycjaR": 1
+    },
+    {
+      "identyfikator": "WOJ-4",
+      "typJednostki": "WOJOWNIK",
+      "nazwaWlasciciela": "Klan Wschodu",
+      "punktyZycia": 100,
+      "pozostalyRuch": 2,
+      "pozycjaQ": 3,
+      "pozycjaR": 0
+    },
+    {
+      "identyfikator": "ZWI-5",
+      "typJednostki": "ZWIADOWCA",
+      "nazwaWlasciciela": "Klan Wschodu",
+      "punktyZycia": 80,
+      "pozostalyRuch": 3,
+      "pozycjaQ": 1,
+      "pozycjaR": 0
+    }
+  ],
+  "osady": [
+    {
+      "nazwa": "Twierdza",
+      "nazwaWlasciciela": "Imperium Polnocy",
+      "poziom": 1,
+      "polozenieQ": -2,
+      "polozenieR": 0,
+      "budynki": []
+    },
+    {
+      "nazwa": "Warownia",
+      "nazwaWlasciciela": "Klan Wschodu",
+      "poziom": 1,
+      "polozenieQ": 2,
+      "polozenieR": 0,
+      "budynki": []
+    }
+  ]
+}

@@ -23,7 +23,7 @@ public class GraczTest {
     @Test
     public void ukonczenieBadanIOdnowienieRuchuJednostek() {
         Gracz gracz = new Gracz("Gracz 1", false);
-        gracz.dodajZasoby(Map.of(TypZasobu.NAUKA, 15));
+        gracz.dodajZasoby(Map.of(TypZasobu.NAUKA, 20));
 
         Technologia rolnictwo = new Technologia("ROLNICTWO", "Rolnictwo", 15, Set.of());
         gracz.ustawAktywneBadanie(rolnictwo);
@@ -31,7 +31,9 @@ public class GraczTest {
 
         assertTrue(rolnictwo.czyZbadana());
         assertTrue(gracz.getZbadaneTechnologie().contains(rolnictwo));
-        assertNull(gracz.getAktywneBadania());
+        assertNull(gracz.getAktywneBadanie());
+        // Zuzyto dokladnie 15 nauki, 5 nadwyzki zostaje na kolejne badanie
+        assertEquals(Integer.valueOf(5), gracz.getZasoby().get(TypZasobu.NAUKA));
 
         Heks start = new Heks(0,0, TypTerenu.ROWNINA);
         Heks cel = new Heks(0, 1, TypTerenu.ROWNINA);

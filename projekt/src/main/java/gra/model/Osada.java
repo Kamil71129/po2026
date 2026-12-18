@@ -48,6 +48,20 @@ public class Osada {
         this.poziom++;
     }
 
+    public Map<TypZasobu, Integer> obliczKosztRozbudowy() {
+        Map<TypZasobu, Integer> koszt = new EnumMap<>(TypZasobu.class);
+        koszt.put(TypZasobu.PRODUKCJA, poziom * 15);
+        koszt.put(TypZasobu.ZLOTO, poziom * 10);
+        return koszt;
+    }
+
+    public Map<TypZasobu, Integer> obliczKosztBudynku() {
+        Map<TypZasobu, Integer> koszt = new EnumMap<>(TypZasobu.class);
+        koszt.put(TypZasobu.PRODUKCJA, 12);
+        koszt.put(TypZasobu.ZLOTO, 8);
+        return koszt;
+    }
+
     public Map<TypZasobu, Integer> obliczPrzychod() {
         Map<TypZasobu, Integer> przychod = new EnumMap<>(TypZasobu.class);
         int bonusBudynkow = budynki.size() * 2;
