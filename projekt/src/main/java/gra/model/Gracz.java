@@ -80,11 +80,18 @@ public class Gracz {
         if (aktywneBadania == null) {
             return;
         }
-        int punktyNauki = zasoby.getOrDefault(TypZasobu.NAUKA, 0);
-        if (punktyNauki > 0) {
-            aktywneBadania.dodajPunktNauki(punktyNauki);
+        int dostepnaNauka = zasoby.getOrDefault(TypZasobu.NAUKA, 0);
+        if (dostepnaNauka <= 0) {
+            return;
         }
-        if (aktywneBadania.czyZbadana()) {
+
+        int brakujacyPostep = aktywneBadania.getKosztNauki() - aktywneBadania.getPostepNauki();
+        int zuzytaNauka = Math.min(dostepnaNauka, brakujacyPostep);
+
+        aktywneBadania.dodajPunktNauki(zuzytaNauka);
+        zasoby.put(TypZasobu.NAUKA, dostepnaNauka - zuzytaNauka);
+
+        if(aktywneBadania.czyZbadana()) {
             odblokujTechnologie(aktywneBadania);
             aktywneBadania = null;
         }
