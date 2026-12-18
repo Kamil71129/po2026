@@ -10,6 +10,7 @@ public class Gracz {
     private final List<Jednostka> jednostki = new ArrayList<>();
     private final Set<Technologia> zbadaneTechnologie = new HashSet<>();
     private Technologia aktywneBadanie;
+    private final Map<String, Integer> zapisanePostepyBadan = new HashMap<>();
 
     public Gracz(String nazwa, boolean sterowanyPrzezAI) {
         if (nazwa == null || nazwa.isBlank()) {
@@ -72,6 +73,13 @@ public class Gracz {
         }
         if (!technologia.czySpelniaWymagania(zbadaneTechnologie)) {
             throw new NiedozwolonyRuchException("Nie spelniono wymagan wstepnych dla technologii: " + technologia.getNazwa());
+        }
+        if (this.aktywneBadanie != null && !this.aktywneBadanie.czyZbadana()) {
+            zapisanePostepyBadan.put(this.aktywneBadanie.getKod(), this.aktywneBadanie.getAktualnyPostep());
+        }
+        int zapisanyPostep = zapisanePostepyBadan.getOrDefault(technologia.getKod(), 0);
+        if (technologia.getAktualnyPostep() == 0 && zapisanyPostep > 0) {
+            technologia.dodajPostep(zapisanyPostep);
         }
         this.aktywneBadanie = technologia;
     }
@@ -148,6 +156,7 @@ public class Gracz {
             zasoby.put(TypZasobu.NAUKA, dostepnaNauka - doZuzycia);
         }
         if (aktywneBadanie.czyZbadana()) {
+            zapisanePostepyBadan.remove(aktywneBadanie.getKod());
             odblokujTechnologie(aktywneBadanie);
             aktywneBadanie = null;
         }
