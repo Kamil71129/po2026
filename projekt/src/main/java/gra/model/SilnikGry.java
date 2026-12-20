@@ -81,10 +81,11 @@ public class SilnikGry implements Obserwowany {
         int promienWidzenia = okreslPromienWidzenia(aktywnaJednostka);
 
         if (jednostkaNaCelu == null) {
-            if (!aktywnaJednostka.czyWzasiegu(docelowyHeks)) {
-                throw new NiedozwolonyRuchException("Cel znajduje sie poza zasiegiem lub teren jest nieprzejezdny.");
+            int kosztRuchu = mapa.obliczKosztSciezki(aktywnaJednostka.getPozycja(), docelowyHeks, false);
+            if (kosztRuchu > aktywnaJednostka.getPozostalyRuch()) {
+                throw new NiedozwolonyRuchException("Cel znajduje sie poza zasiegiem lub droga jest zablokowana.");
             }
-            aktywnaJednostka.przesunDo(docelowyHeks);
+            aktywnaJednostka.przesunDo(docelowyHeks, kosztRuchu);
             if (!aktywnyGracz.isSterowanyPrzezAI()) {
                 mapa.odkryjOkolice(docelowyHeks, promienWidzenia);
             }
@@ -103,14 +104,18 @@ public class SilnikGry implements Obserwowany {
             }
 
             boolean atakDystansowy = aktywnaJednostka instanceof Lucznik;
+            int kosztDojscia = Integer.MAX_VALUE;
             if (atakDystansowy) {
                 Lucznik lucznik = (Lucznik) aktywnaJednostka;
                 int odleglosc = aktywnaJednostka.getPozycja().obliczOdlegloscDo(docelowyHeks);
                 if (odleglosc <= 0 || odleglosc > lucznik.getZasiegAtaku()) {
                     throw new NiedozwolonyRuchException("Cel jest poza zasiegiem strzalu lucznika.");
                 }
-            } else if (!aktywnaJednostka.czyWzasiegu(docelowyHeks)) {
-                throw new NiedozwolonyRuchException("Cel znajduje sie poza zasiegiem lub teren jest nieprzejezdny.");
+            } else {
+                kosztDojscia = mapa.obliczKosztSciezki(aktywnaJednostka.getPozycja(), docelowyHeks, true);
+                if (kosztDojscia > aktywnaJednostka.getPozostalyRuch()) {
+                    throw new NiedozwolonyRuchException("Cel znajduje sie poza zasiegiem lub droga jest zablokowana.");
+                }
             }
 
             Gracz obroncaGracz = znajdzWlascicielaJednostki(jednostkaNaCelu);
@@ -136,7 +141,7 @@ public class SilnikGry implements Obserwowany {
                     obroncaGracz.usunJednostke(jednostkaNaCelu);
                 }
                 if (!atakDystansowy) {
-                    aktywnaJednostka.przesunDo(docelowyHeks);
+                    aktywnaJednostka.przesunDo(docelowyHeks, kosztDojscia);
                     if (!aktywnyGracz.isSterowanyPrzezAI()) {
                         mapa.odkryjOkolice(docelowyHeks, promienWidzenia);
                     }
@@ -344,6 +349,13 @@ public class SilnikGry implements Obserwowany {
 
     public synchronized List<String> getOstatnieZdarzenia() {
         return Collections.unmodifiableList(new ArrayList<>(ostatnieZdarzenia));
+    }
+
+    public synchronized int obliczKosztRuchu(Jednostka jednostka, Heks docelowyHeks, boolean pozwolNaZajetyCel) {
+        if (jednostka == null || jednostka.getPozycja() == null) {
+            return Integer.MAX_VALUE;
+        }
+        return mapa.obliczKosztSciezki(jednostka.getPozycja(), docelowyHeks, pozwolNaZajetyCel);
     }
 
     public synchronized List<String> pobierzIOczyscZdarzenia() {

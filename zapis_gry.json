@@ -1,18 +1,18 @@
 {
-  "numerTury": 2,
+  "numerTury": 16,
   "indeksAktywnegoGracza": 0,
   "heksy": [
     {
       "wspolrzednaQ": 2,
       "wspolrzednaR": -2,
       "typTerenu": "WODA",
-      "odkryty": false
+      "odkryty": true
     },
     {
       "wspolrzednaQ": 2,
       "wspolrzednaR": -1,
       "typTerenu": "LAS",
-      "odkryty": false
+      "odkryty": true
     },
     {
       "wspolrzednaQ": 1,
@@ -24,7 +24,7 @@
       "wspolrzednaQ": 1,
       "wspolrzednaR": -3,
       "typTerenu": "LAS",
-      "odkryty": false
+      "odkryty": true
     },
     {
       "wspolrzednaQ": -2,
@@ -36,7 +36,7 @@
       "wspolrzednaQ": 3,
       "wspolrzednaR": -3,
       "typTerenu": "LAS",
-      "odkryty": false
+      "odkryty": true
     },
     {
       "wspolrzednaQ": 1,
@@ -48,7 +48,7 @@
       "wspolrzednaQ": 3,
       "wspolrzednaR": -2,
       "typTerenu": "ROWNINA",
-      "odkryty": false
+      "odkryty": true
     },
     {
       "wspolrzednaQ": 3,
@@ -60,7 +60,7 @@
       "wspolrzednaQ": 0,
       "wspolrzednaR": -3,
       "typTerenu": "ROWNINA",
-      "odkryty": false
+      "odkryty": true
     },
     {
       "wspolrzednaQ": 0,
@@ -90,13 +90,13 @@
       "wspolrzednaQ": 0,
       "wspolrzednaR": 2,
       "typTerenu": "WODA",
-      "odkryty": false
+      "odkryty": true
     },
     {
       "wspolrzednaQ": 1,
       "wspolrzednaR": 1,
       "typTerenu": "ROWNINA",
-      "odkryty": false
+      "odkryty": true
     },
     {
       "wspolrzednaQ": 2,
@@ -114,19 +114,19 @@
       "wspolrzednaQ": 0,
       "wspolrzednaR": 3,
       "typTerenu": "ROWNINA",
-      "odkryty": false
+      "odkryty": true
     },
     {
       "wspolrzednaQ": 1,
       "wspolrzednaR": 2,
       "typTerenu": "ROWNINA",
-      "odkryty": false
+      "odkryty": true
     },
     {
       "wspolrzednaQ": 2,
       "wspolrzednaR": -3,
       "typTerenu": "ROWNINA",
-      "odkryty": false
+      "odkryty": true
     },
     {
       "wspolrzednaQ": 2,
@@ -144,7 +144,7 @@
       "wspolrzednaQ": -3,
       "wspolrzednaR": 3,
       "typTerenu": "ROWNINA",
-      "odkryty": false
+      "odkryty": true
     },
     {
       "wspolrzednaQ": -3,
@@ -156,7 +156,7 @@
       "wspolrzednaQ": -2,
       "wspolrzednaR": 3,
       "typTerenu": "LAS",
-      "odkryty": false
+      "odkryty": true
     },
     {
       "wspolrzednaQ": -2,
@@ -204,7 +204,7 @@
       "wspolrzednaQ": -1,
       "wspolrzednaR": 3,
       "typTerenu": "WODA",
-      "odkryty": false
+      "odkryty": true
     },
     {
       "wspolrzednaQ": -3,
@@ -230,25 +230,31 @@
       "nazwa": "Imperium Polnocy",
       "sterowanyPrzezAI": false,
       "zasoby": {
-        "ZLOTO": 13,
-        "NAUKA": 3,
-        "PRODUKCJA": 20,
-        "ZYWNOSC": 6
+        "ZLOTO": 71,
+        "NAUKA": 100,
+        "PRODUKCJA": 228,
+        "ZYWNOSC": 372
       },
-      "kodyZbadanychTechnologii": [],
+      "kodyZbadanychTechnologii": [
+        "TECH_AGR",
+        "TECH_LUCZ",
+        "TECH_GORN"
+      ],
       "postepAktywnegoBadania": 0
     },
     {
       "nazwa": "Klan Wschodu",
       "sterowanyPrzezAI": true,
       "zasoby": {
-        "ZLOTO": 13,
+        "ZLOTO": 8,
         "NAUKA": 0,
-        "PRODUKCJA": 15,
-        "ZYWNOSC": 6
+        "PRODUKCJA": 10,
+        "ZYWNOSC": 38
       },
-      "kodyZbadanychTechnologii": [],
-      "kodAktywnegoBadania": "TECH_AGR",
+      "kodyZbadanychTechnologii": [
+        "TECH_AGR"
+      ],
+      "kodAktywnegoBadania": "TECH_GORN",
       "postepAktywnegoBadania": 3
     }
   ],
@@ -257,45 +263,54 @@
       "identyfikator": "WOJ-1",
       "typJednostki": "WOJOWNIK",
       "nazwaWlasciciela": "Imperium Polnocy",
-      "punktyZycia": 99,
+      "punktyZycia": 5,
       "pozostalyRuch": 2,
-      "pozycjaQ": 0,
-      "pozycjaR": 0
+      "pozycjaQ": 1,
+      "pozycjaR": 2
     },
     {
-      "identyfikator": "ZWI-2",
-      "typJednostki": "ZWIADOWCA",
-      "nazwaWlasciciela": "Imperium Polnocy",
-      "punktyZycia": 80,
-      "pozostalyRuch": 3,
-      "pozycjaQ": -1,
-      "pozycjaR": 0
-    },
-    {
-      "identyfikator": "OSA-3",
-      "typJednostki": "OSADNIK",
+      "identyfikator": "WOJ-6",
+      "typJednostki": "WOJOWNIK",
       "nazwaWlasciciela": "Imperium Polnocy",
       "punktyZycia": 60,
       "pozostalyRuch": 2,
-      "pozycjaQ": -2,
+      "pozycjaQ": 2,
       "pozycjaR": 1
     },
     {
-      "identyfikator": "WOJ-4",
-      "typJednostki": "WOJOWNIK",
-      "nazwaWlasciciela": "Klan Wschodu",
-      "punktyZycia": 100,
+      "identyfikator": "LUC-8",
+      "typJednostki": "LUCZNIK",
+      "nazwaWlasciciela": "Imperium Polnocy",
+      "punktyZycia": 75,
       "pozostalyRuch": 2,
-      "pozycjaQ": 3,
+      "pozycjaQ": 1,
       "pozycjaR": 0
     },
     {
-      "identyfikator": "ZWI-5",
-      "typJednostki": "ZWIADOWCA",
+      "identyfikator": "WOJ-9",
+      "typJednostki": "WOJOWNIK",
+      "nazwaWlasciciela": "Imperium Polnocy",
+      "punktyZycia": 100,
+      "pozostalyRuch": 2,
+      "pozycjaQ": 3,
+      "pozycjaR": -2
+    },
+    {
+      "identyfikator": "WOJ-10",
+      "typJednostki": "WOJOWNIK",
+      "nazwaWlasciciela": "Imperium Polnocy",
+      "punktyZycia": 58,
+      "pozostalyRuch": 2,
+      "pozycjaQ": 2,
+      "pozycjaR": 0
+    },
+    {
+      "identyfikator": "WOJ-7",
+      "typJednostki": "WOJOWNIK",
       "nazwaWlasciciela": "Klan Wschodu",
-      "punktyZycia": 80,
-      "pozostalyRuch": 3,
-      "pozycjaQ": 1,
+      "punktyZycia": 22,
+      "pozostalyRuch": 2,
+      "pozycjaQ": 3,
       "pozycjaR": 0
     }
   ],
@@ -303,14 +318,25 @@
     {
       "nazwa": "Twierdza",
       "nazwaWlasciciela": "Imperium Polnocy",
-      "poziom": 1,
+      "poziom": 2,
       "polozenieQ": -2,
       "polozenieR": 0,
+      "budynki": [
+        "Koszary",
+        "Targowisko"
+      ]
+    },
+    {
+      "nazwa": "Chmura",
+      "nazwaWlasciciela": "Imperium Polnocy",
+      "poziom": 1,
+      "polozenieQ": -2,
+      "polozenieR": 1,
       "budynki": []
     },
     {
       "nazwa": "Warownia",
-      "nazwaWlasciciela": "Klan Wschodu",
+      "nazwaWlasciciela": "Imperium Polnocy",
       "poziom": 1,
       "polozenieQ": 2,
       "polozenieR": 0,

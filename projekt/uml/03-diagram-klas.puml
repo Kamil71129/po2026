@@ -153,6 +153,7 @@ package "gra.model" {
     + pobierzHeks(wspolrzednaQ: int, wspolrzednaR: int): Heks
     + pobierzSasiadow(heks: Heks): List<Heks>
     + odkryjOkolice(centrumHeks: Heks, promienWidzenia: int): void
+    + obliczKosztSciezki(start: Heks, cel: Heks, pozwolNaZajetyCel: boolean): int
   }
 
   class Osada {
@@ -258,6 +259,7 @@ package "gra.model" {
     + czyGraZakonczona(): boolean
     + getZwyciezca(): Gracz
     + getPowodZwyciestwa(): String
+    + obliczKosztRuchu(jednostka: Jednostka, docelowyHeks: Heks, pozwolNaZajetyCel: boolean): int
     + getOstatnieZdarzenia(): List<String>
     + pobierzIOczyscZdarzenia(): List<String>
   }

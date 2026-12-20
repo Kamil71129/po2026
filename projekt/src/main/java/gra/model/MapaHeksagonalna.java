@@ -61,4 +61,51 @@ public class MapaHeksagonalna {
             }
         }
     }
+
+    public int obliczKosztSciezki(Heks start, Heks cel, boolean pozwolNaZajetyCel) {
+        if (start == null || cel == null || start.equals(cel)) {
+            return Integer.MAX_VALUE;
+        }
+        if (!cel.getTeren().isPrzejezdny()) {
+            return Integer.MAX_VALUE;
+        }
+        if (!pozwolNaZajetyCel && cel.getJednostka() != null) {
+            return Integer.MAX_VALUE;
+        }
+
+        record WezelSciezki(Heks heks, int koszt) {
+        }
+
+        Map<Heks, Integer> minimalneKoszty = new HashMap<>();
+        PriorityQueue<WezelSciezki> kolejka = new PriorityQueue<>(Comparator.comparingInt(WezelSciezki::koszt));
+        minimalneKoszty.put(start, 0);
+        kolejka.add(new WezelSciezki(start, 0));
+
+        while (!kolejka.isEmpty()) {
+            WezelSciezki obecny = kolejka.poll();
+            if (obecny.koszt() > minimalneKoszty.getOrDefault(obecny.heks(), Integer.MAX_VALUE)) {
+                continue;
+            }
+            if (obecny.heks().equals(cel)) {
+                return obecny.koszt();
+            }
+
+            for (Heks sasiad : pobierzSasiadow(obecny.heks())) {
+                if (!sasiad.getTeren().isPrzejezdny()) {
+                    continue;
+                }
+                boolean jestCelem = sasiad.equals(cel);
+                if (sasiad.getJednostka() != null && !(pozwolNaZajetyCel && jestCelem)) {
+                    continue;
+                }
+                int nowyKoszt = obecny.koszt() + sasiad.getTeren().getKosztRuchu();
+                if (nowyKoszt < minimalneKoszty.getOrDefault(sasiad, Integer.MAX_VALUE)) {
+                    minimalneKoszty.put(sasiad, nowyKoszt);
+                    kolejka.add(new WezelSciezki(sasiad, nowyKoszt));
+                }
+            }
+        }
+
+        return Integer.MAX_VALUE;
+    }
 }

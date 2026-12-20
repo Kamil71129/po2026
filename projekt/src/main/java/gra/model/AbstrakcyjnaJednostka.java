@@ -105,6 +105,27 @@ public abstract class AbstrakcyjnaJednostka implements Jednostka {
         }
 
         int kosztRuchu = pozycja.obliczOdlegloscDo(docelowyHeks) * docelowyHeks.getTeren().getKosztRuchu();
+        przesunDo(docelowyHeks, kosztRuchu);
+    }
+
+    @Override
+    public void przesunDo(Heks docelowyHeks, int kosztRuchu) {
+        if (docelowyHeks == null) {
+            throw new NiedozwolonyRuchException("Docelowy heks nie istnieje.");
+        }
+        if (pozycja == null) {
+            throw new NiedozwolonyRuchException("Jednostka nie ma pozycji na mapie.");
+        }
+        if (!docelowyHeks.getTeren().isPrzejezdny()) {
+            throw new NiedozwolonyRuchException("Nie mozna wejsc na ten typ terenu.");
+        }
+        if (docelowyHeks.getJednostka() != null) {
+            throw new NiedozwolonyRuchException("Docelowy heks jest juz zajety.");
+        }
+        if (kosztRuchu <= 0 || kosztRuchu > pozostalyRuch) {
+            throw new NiedozwolonyRuchException("Docelowy heks znajduje sie poza zasiegiem.");
+        }
+
         pozycja.usunJednostke();
         pozycja = docelowyHeks;
         pozycja.setJednostka(this);

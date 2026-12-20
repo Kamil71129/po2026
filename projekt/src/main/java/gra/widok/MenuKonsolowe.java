@@ -337,22 +337,23 @@ public class MenuKonsolowe {
             int odleglosc = start.obliczOdlegloscDo(heks);
 
             if (naHeksie == null) {
-                if (jednostka.czyWzasiegu(heks)) {
+                int koszt = silnik.obliczKosztRuchu(jednostka, heks, false);
+                if (koszt <= jednostka.getPozostalyRuch()) {
                     boolean wrogaOsada = heks.isOdkryty() && czyJestWrogaOsada(silnik, gracz, heks);
                     String opis;
                     if (wrogaOsada) {
-                        opis = "PRZEJECIE WROGIEJ OSADY!";
+                        opis = "PRZEJECIE WROGIEJ OSADY! (koszt: " + koszt + ")";
                     } else if (!heks.isOdkryty()) {
-                        opis = "eksploracja (mgla wojny)";
+                        opis = "eksploracja (mgla wojny, koszt: " + koszt + ")";
                     } else {
-                        opis = "ruch";
+                        opis = "ruch (koszt: " + koszt + ")";
                     }
-                    cele.add(new CelRuchu(heks, opis, wrogaOsada ? 0 : 2, odleglosc));
+                    cele.add(new CelRuchu(heks, opis, wrogaOsada ? 0 : 2, koszt));
                 }
             } else if (!gracz.getJednostki().contains(naHeksie) && naHeksie.czyZyje()) {
                 boolean wZasieguAtaku = (jednostka instanceof Lucznik lucznik)
                         ? (odleglosc >= 1 && odleglosc <= lucznik.getZasiegAtaku())
-                        : jednostka.czyWzasiegu(heks);
+                        : (silnik.obliczKosztRuchu(jednostka, heks, true) <= jednostka.getPozostalyRuch());
                 if (wZasieguAtaku && heks.isOdkryty()) {
                     String opis = "ATAK na " + naHeksie.getIdentyfikator()
                             + " (" + naHeksie.getNazwa() + ", HP: " + naHeksie.getPunktyZycia() + ")";
