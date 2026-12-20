@@ -79,10 +79,18 @@ public class JednostkiIFabrykaTest {
         Heks start2 = new Heks(1,0, TypTerenu.ROWNINA);
 
         Jednostka j1 = FabrykaJednostek.utworzJednostke(TypJednostki.WOJOWNIK, "W-3", start1);
-        Jednostka j2 = FabrykaJednostek.utworzJednostke(TypJednostki.ZWIADOWCA, "Z-3", start1);
+        Jednostka j2 = FabrykaJednostek.utworzJednostke(TypJednostki.ZWIADOWCA, "Z-3", start2);
 
         j1.przesunDo(start2);
 
+    }
+
+    @Test(expected = NiedozwolonyRuchException.class)
+    public void blokadaUtworzeniaJednostkiNaZajetymHeksie() {
+        Heks start = new Heks(0,0, TypTerenu.ROWNINA);
+
+        FabrykaJednostek.utworzJednostke(TypJednostki.WOJOWNIK, "W-4", start);
+        FabrykaJednostek.utworzJednostke(TypJednostki.ZWIADOWCA, "Z-4", start);
     }
 
     @Test(expected = NiedozwolonyRuchException.class)

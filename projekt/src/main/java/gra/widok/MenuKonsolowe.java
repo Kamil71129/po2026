@@ -253,13 +253,16 @@ public class MenuKonsolowe {
             wybrany = osadnicy.get(wybor - 1);
         }
 
-        wyjscie.print("Podaj nazwe nowej osady (Enter = 'Osada " + (gracz.getOsady().size() + 1) + "'): ");
+        wyjscie.print("Podaj nazwe nowej osady (1 slowo, Enter = 'Osada-" + (gracz.getOsady().size() + 1) + "'): ");
         if (!wejscie.hasNextLine()) {
             return;
         }
         String nazwa = wejscie.nextLine().trim();
         if (nazwa.isEmpty()) {
-            nazwa = "Osada " + (gracz.getOsady().size() + 1);
+            nazwa = "Osada-" + (gracz.getOsady().size() + 1);
+        } else if (nazwa.matches(".*\\s.*")) {
+            kontroler.getWidokGry().wyswietlBlad("Nazwa osady nie moze zawierac spacji.");
+            return;
         }
         kontroler.zalozOsade(wybrany.getIdentyfikator(), nazwa);
     }
