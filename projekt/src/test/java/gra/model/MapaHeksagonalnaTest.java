@@ -18,7 +18,7 @@ public class MapaHeksagonalnaTest {
     }
 
     @Test
-    public void ZwracanieSzesciuSasiadowDlaHeksaCentrum() {
+    public void zwracanieSzesciuSasiadowDlaHeksaCentrum() {
         MapaHeksagonalna mapa = MapaHeksagonalna.utworzMapeOkragla(2,  TypTerenu.ROWNINA);
         Heks centrum  = mapa.pobierzHeks(0,0);
 
@@ -69,13 +69,13 @@ public class MapaHeksagonalnaTest {
 
         // Jesli (1,0) zamienimy na wode i zablokujemy (0,1) jednostka, cel staje sie nieosiagalny
         MapaHeksagonalna zablokowana = new MapaHeksagonalna();
-        Heks s = new Heks(0, 0, TypTerenu.ROWNINA);
+        Heks poleStartowe = new Heks(0, 0, TypTerenu.ROWNINA);
         Heks przeszkoda = new Heks(1, 0, TypTerenu.WODA);
         Heks zaPrzeszkoda = new Heks(2, 0, TypTerenu.ROWNINA);
-        zablokowana.dodajHeks(s);
+        zablokowana.dodajHeks(poleStartowe);
         zablokowana.dodajHeks(przeszkoda);
         zablokowana.dodajHeks(zaPrzeszkoda);
-        assertEquals(Integer.MAX_VALUE, zablokowana.obliczKosztSciezki(s, zaPrzeszkoda, false));
+        assertEquals(Integer.MAX_VALUE, zablokowana.obliczKosztSciezki(poleStartowe, zaPrzeszkoda, false));
 
         // Zajety cel: niedostepny dla zwyklego ruchu, dostepny dla ataku (pozwolNaZajetyCel = true)
         FabrykaJednostek.utworzJednostke(TypJednostki.WOJOWNIK, "W-1", las);

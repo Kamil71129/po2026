@@ -9,6 +9,7 @@ public abstract class AbstrakcyjnaJednostka implements Jednostka {
     private final int zasiegRuchu;
     private int pozostalyRuch;
     private Heks pozycja;
+    private final int maksymalnePunktyZycia;
 
     protected AbstrakcyjnaJednostka(
             String identyfikator,
@@ -27,6 +28,7 @@ public abstract class AbstrakcyjnaJednostka implements Jednostka {
         this.zasiegRuchu = zasiegRuchu;
         this.pozostalyRuch = zasiegRuchu;
         this.pozycja = pozycjaStartowa;
+        this.maksymalnePunktyZycia = punktyZycia;
 
         if (pozycjaStartowa != null) {
             if (pozycjaStartowa.getJednostka() != null) {
@@ -162,5 +164,17 @@ public abstract class AbstrakcyjnaJednostka implements Jednostka {
 
     protected void wyczyscPozycje() {
         this.pozycja = null;
+    }
+
+    @Override
+    public int getMaksymalnePunktyZycia() {
+        return maksymalnePunktyZycia;
+    }
+
+    @Override
+    public void ulecz(int iloscPunktowZycia) {
+        if (iloscPunktowZycia > 0 && czyZyje()) {
+            punktyZycia = Math.min(maksymalnePunktyZycia, punktyZycia + iloscPunktowZycia);
+        }
     }
 }

@@ -138,4 +138,25 @@ public class SilnikGryIAITest {
         assertEquals(2, silnik.getNumerTury());
         assertEquals(66, zwiadowcaGracza.getPunktyZycia()); // 80 HP - 14 obrazen od Wojownika AI
     }
+
+    @Test(expected = NiedozwolonyRuchException.class)
+    public void atakWreczZOdleglosciDwaBlokada() {
+        MapaHeksagonalna mapa = new MapaHeksagonalna();
+        Heks start = new Heks(0, 0, TypTerenu.ROWNINA);
+        Heks srodek = new Heks(1, 0, TypTerenu.ROWNINA);
+        Heks cel = new Heks(2, 0, TypTerenu.ROWNINA);
+
+        mapa.dodajHeks(start);
+        mapa.dodajHeks(srodek);
+        mapa.dodajHeks(cel);
+
+        Gracz gracz1 = new Gracz("Gracz 1", false);
+        Gracz gracz2 = new Gracz("Gracz 2", false);
+
+        gracz1.dodajJednostke(FabrykaJednostek.utworzJednostke(TypJednostki.WOJOWNIK, "W-1", start));
+        gracz2.dodajJednostke(FabrykaJednostek.utworzJednostke(TypJednostki.ZWIADOWCA, "Z-1", cel));
+
+        SilnikGry silnik = new  SilnikGry(mapa, List.of(gracz1, gracz2));
+        silnik.wykonajRuchLubAtak("W-1", 2, 0);
+    }
 }

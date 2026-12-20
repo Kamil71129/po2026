@@ -15,6 +15,7 @@ package "gra.model" {
     WODA
     + getKosztRuchu(): int
     + getBonusObrony(): int
+    + isPrzejezdny(): boolean
   }
 
   enum TypZasobu {
@@ -47,6 +48,7 @@ package "gra.model" {
     + getIdentyfikator(): String
     + getNazwa(): String
     + getPunktyZycia(): int
+    + getMaksymalnePunktyZycia(): int
     + getAtak(): int
     + getObrona(): int
     + getZasiegRuchu(): int
@@ -54,10 +56,11 @@ package "gra.model" {
     + getPozycja(): Heks
     + czyWzasiegu(docelowyHeks: Heks): boolean
     + przesunDo(docelowyHeks: Heks): void
+    + przesunDo(docelowyHeks: Heks, kosztRuchu: int): void
     + otrzymajObrazenia(iloscObrazen: int): void
+    + ulecz(iloscPunktowZycia: int): void
     + czyZyje(): boolean
     + odnowRuch(): void
-    + odtworzStan(punktyZycia: int, pozostalyRuch: int): void
   }
 
   interface StrategiaAI {
@@ -68,6 +71,7 @@ package "gra.model" {
     - String identyfikator
     - String nazwa
     - int punktyZycia
+    - int maksymalnePunktyZycia
     - int atak
     - int obrona
     - int zasiegRuchu
@@ -76,6 +80,7 @@ package "gra.model" {
     + getIdentyfikator(): String
     + getNazwa(): String
     + getPunktyZycia(): int
+    + getMaksymalnePunktyZycia(): int
     + getAtak(): int
     + getObrona(): int
     + getZasiegRuchu(): int
@@ -83,10 +88,13 @@ package "gra.model" {
     + getPozycja(): Heks
     + czyWzasiegu(docelowyHeks: Heks): boolean
     + przesunDo(docelowyHeks: Heks): void
+    + przesunDo(docelowyHeks: Heks, kosztRuchu: int): void
     + otrzymajObrazenia(iloscObrazen: int): void
+    + ulecz(iloscPunktowZycia: int): void
     + czyZyje(): boolean
     + odnowRuch(): void
     + odtworzStan(punktyZycia: int, pozostalyRuch: int): void
+    # wyczyscPozycje(): void
   }
 
   class Zwiadowca {
@@ -137,6 +145,8 @@ package "gra.model" {
     - TypTerenu teren
     - boolean odkryty
     - Jednostka jednostka
+    + {static} utworzKlucz(wspolrzednaQ: int, wspolrzednaR: int): String
+    + obliczOdlegloscDo(innyHeks: Heks): int
     + getWspolrzednaQ(): int
     + getWspolrzednaR(): int
     + getTeren(): TypTerenu
@@ -149,10 +159,13 @@ package "gra.model" {
 
   class MapaHeksagonalna {
     - Map<String, Heks> heksy
+    + {static} utworzMapeOkragla(promien: int, domyslnyTeren: TypTerenu): MapaHeksagonalna
+    + dodajHeks(heks: Heks): void
     + getHeksy(): Map<String, Heks>
     + pobierzHeks(wspolrzednaQ: int, wspolrzednaR: int): Heks
     + pobierzSasiadow(heks: Heks): List<Heks>
     + odkryjOkolice(centrumHeks: Heks, promienWidzenia: int): void
+    + znajdzNajkrotszaSciezke(start: Heks, cel: Heks, pozwolNaZajetyCel: boolean): List<Heks>
     + obliczKosztSciezki(start: Heks, cel: Heks, pozwolNaZajetyCel: boolean): int
   }
 
@@ -205,6 +218,7 @@ package "gra.model" {
     - List<Jednostka> jednostki
     - Set<Technologia> zbadaneTechnologie
     - Technologia aktywneBadanie
+    - Map<String, Integer> zapisanePostepyBadan
     + getNazwa(): String
     + isSterowanyPrzezAI(): boolean
     + getZasoby(): Map<TypZasobu, Integer>
@@ -230,6 +244,7 @@ package "gra.model" {
   class SilnikGry {
     - int numerTury
     - int indeksAktywnegoGracza
+    - int licznikJednostek
     - Gracz zwyciezca
     - String powodZwyciestwa
     - MapaHeksagonalna mapa
@@ -238,6 +253,7 @@ package "gra.model" {
     - DrzewkoTechnologii drzewkoTechnologii
     - List<Obserwator> obserwatorzy
     - Set<String> jednostkiKtoreAtakowaly
+    - List<String> ostatnieZdarzenia
     + zarejestrujObserwatora(obserwator: Obserwator): void
     + wyrejestrujObserwatora(obserwator: Obserwator): void
     + powiadomObserwatorow(): void
@@ -247,6 +263,7 @@ package "gra.model" {
     + zbudujBudynek(nazwaOsady: String, nazwaBudynku: String): void
     + rekrutujJednostke(nazwaOsady: String, typJednostki: TypJednostki): Jednostka
     + rozpocznijBadanie(kodTechnologii: String): void
+    + uleczJednostke(identyfikatorJednostki: String): void
     + zakonczTure(): boolean
     + przejdzDoKolejnegoGracza(): void
     + wykonajZsynchronizowanaAkcjeAI(strategiaAI: StrategiaAI): void
@@ -433,6 +450,7 @@ package "gra.widok" {
   class WidokKonsolowy {
     - SilnikGry silnikGry
     + getSilnikGry(): SilnikGry
+    + getLiczbaAktualizacji(): int
     + ustawSilnikGry(silnikGry: SilnikGry): void
     + aktualizuj(): void
     + wyswietlStanGry(): void
@@ -456,6 +474,7 @@ package "gra.widok" {
     + zbudujBudynek(nazwaOsady: String, nazwaBudynku: String): void
     + rekrutujJednostke(nazwaOsady: String, typJednostki: TypJednostki): void
     + rozpocznijBadanie(kodTechnologii: String): void
+    + uleczJednostke(identyfikatorJednostki: String): void
     + zakonczTure(): void
     + zapiszStanGry(): void
     + wczytajStanGry(): void
@@ -474,6 +493,7 @@ package "gra.widok" {
   KontrolerGry --> SilnikGry
   KontrolerGry --> WidokGry
   KontrolerGry --> RepozytoriumStanuGry
+  KontrolerGry --> StrategiaAI
   KontrolerGry --> WatekTuryAI
 }
 @enduml

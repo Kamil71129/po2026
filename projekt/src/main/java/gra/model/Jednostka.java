@@ -18,5 +18,6 @@ public interface Jednostka {
     void otrzymajObrazenia(int iloscObrazen);
     boolean czyZyje();
     void odnowRuch();
-
+    int getMaksymalnePunktyZycia();
+    void ulecz(int iloscPunktowZycia);
 }

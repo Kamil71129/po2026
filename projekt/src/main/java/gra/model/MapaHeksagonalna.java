@@ -62,21 +62,21 @@ public class MapaHeksagonalna {
         }
     }
 
-    public int obliczKosztSciezki(Heks start, Heks cel, boolean pozwolNaZajetyCel) {
+    public List<Heks> znajdzNajkrotszaSciezke(Heks start, Heks cel, boolean pozwolNaZajetyCel) {
         if (start == null || cel == null || start.equals(cel)) {
-            return Integer.MAX_VALUE;
+            return List.of();
         }
         if (!cel.getTeren().isPrzejezdny()) {
-            return Integer.MAX_VALUE;
+            return List.of();
         }
         if (!pozwolNaZajetyCel && cel.getJednostka() != null) {
-            return Integer.MAX_VALUE;
+            return List.of();
         }
 
-        record WezelSciezki(Heks heks, int koszt) {
-        }
+        record WezelSciezki(Heks heks, int koszt) {}
 
         Map<Heks, Integer> minimalneKoszty = new HashMap<>();
+        Map<Heks, Heks> poprzednicy = new HashMap<>();
         PriorityQueue<WezelSciezki> kolejka = new PriorityQueue<>(Comparator.comparingInt(WezelSciezki::koszt));
         minimalneKoszty.put(start, 0);
         kolejka.add(new WezelSciezki(start, 0));
@@ -87,9 +87,15 @@ public class MapaHeksagonalna {
                 continue;
             }
             if (obecny.heks().equals(cel)) {
-                return obecny.koszt();
+                List<Heks> sciezka = new ArrayList<>();
+                Heks biezacy = cel;
+                while (biezacy != null && !biezacy.equals(start)) {
+                    sciezka.add(biezacy);
+                    biezacy = poprzednicy.get(biezacy);
+                }
+                Collections.reverse(sciezka);
+                return sciezka;
             }
-
             for (Heks sasiad : pobierzSasiadow(obecny.heks())) {
                 if (!sasiad.getTeren().isPrzejezdny()) {
                     continue;
@@ -101,11 +107,25 @@ public class MapaHeksagonalna {
                 int nowyKoszt = obecny.koszt() + sasiad.getTeren().getKosztRuchu();
                 if (nowyKoszt < minimalneKoszty.getOrDefault(sasiad, Integer.MAX_VALUE)) {
                     minimalneKoszty.put(sasiad, nowyKoszt);
+                    poprzednicy.put(sasiad, obecny.heks());
                     kolejka.add(new WezelSciezki(sasiad, nowyKoszt));
                 }
             }
         }
-
-        return Integer.MAX_VALUE;
+        return List.of();
     }
+
+    public int obliczKosztSciezki(Heks start, Heks cel, boolean pozwolNaZajetyCel) {
+        List<Heks> sciezka = znajdzNajkrotszaSciezke(start, cel, pozwolNaZajetyCel);
+        if (sciezka.isEmpty()) {
+            return Integer.MAX_VALUE;
+        }
+        int suma = 0;
+        for (Heks heks : sciezka) {
+            suma += heks.getTeren().getKosztRuchu();
+        }
+        return suma;
+    }
+
+
 }

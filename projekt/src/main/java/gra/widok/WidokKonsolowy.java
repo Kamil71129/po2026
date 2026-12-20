@@ -170,6 +170,7 @@ public class WidokKonsolowy implements WidokGry {
         wyjscie.println("  koniec                              - konczy ture (uruchamia AI i nalicza przychod)");
         wyjscie.println("  zapisz / wczytaj                    - zapisuje lub wczytuje stan gry (JSON)");
         wyjscie.println("  wyjscie                             - konczy program");
+        wyjscie.println("  ulecz <ID>                          - leczy ranna jednostke (10 Zywn -> +30 HP)");
     }
 
     private void wyswietlMape(Gracz perspektywaGracza) {
@@ -307,12 +308,12 @@ public class WidokKonsolowy implements WidokGry {
     }
 
     private void wyswietlZasobyIBadania(Gracz gracz) {
-        Map<TypZasobu, Integer> z = gracz.getZasoby();
+        Map<TypZasobu, Integer> zasoby = gracz.getZasoby();
         wyjscie.printf("%nZasoby: Zywnosc=%d | Produkcja=%d | Nauka=%d | Zloto=%d%n",
-                z.getOrDefault(TypZasobu.ZYWNOSC, 0),
-                z.getOrDefault(TypZasobu.PRODUKCJA, 0),
-                z.getOrDefault(TypZasobu.NAUKA, 0),
-                z.getOrDefault(TypZasobu.ZLOTO, 0));
+                zasoby.getOrDefault(TypZasobu.ZYWNOSC, 0),
+                zasoby.getOrDefault(TypZasobu.PRODUKCJA, 0),
+                zasoby.getOrDefault(TypZasobu.NAUKA, 0),
+                zasoby.getOrDefault(TypZasobu.ZLOTO, 0));
 
         Technologia aktywne = gracz.getAktywneBadanie();
         String badanieTekst = aktywne == null
@@ -336,17 +337,17 @@ public class WidokKonsolowy implements WidokGry {
             return;
         }
         for (Osada osada : gracz.getOsady()) {
-            Heks p = osada.getPolozenie();
+            Heks polozenie = osada.getPolozenie();
             Map<TypZasobu, Integer> koszt = osada.obliczKosztRozbudowy();
             String budynki = osada.getBudynki().isEmpty() ? "brak" : String.join(", ", osada.getBudynki());
-            wyjscie.printf("  - %s (%d,%d) | Poz: %d | Budynki: [%s] | Rozbudowa: %d Prod, %d Zlota%n",
+            wyjscie.printf("  - %s (%d,%d) | Poz: %d | Budynki: [%s] | Rozbudowa: %d Zywn, %d Prod%n",
                     osada.getNazwa(),
-                    p.getWspolrzednaQ(),
-                    p.getWspolrzednaR(),
+                    polozenie.getWspolrzednaQ(),
+                    polozenie.getWspolrzednaR(),
                     osada.getPoziom(),
                     budynki,
-                    koszt.getOrDefault(TypZasobu.PRODUKCJA, 0),
-                    koszt.getOrDefault(TypZasobu.ZLOTO, 0));
+                    koszt.getOrDefault(TypZasobu.ZYWNOSC, 0),
+                    koszt.getOrDefault(TypZasobu.PRODUKCJA, 0));
         }
     }
 
@@ -356,18 +357,19 @@ public class WidokKonsolowy implements WidokGry {
             wyjscie.println("  (brak)");
             return;
         }
-        for (Jednostka j : gracz.getJednostki()) {
-            Heks p = j.getPozycja();
-            String pozycja = p == null ? "brak" : "(" + p.getWspolrzednaQ() + "," + p.getWspolrzednaR() + ")";
-            wyjscie.printf("  - %-6s %-9s %-7s | HP: %3d | Atak: %2d | Obr: %2d | Ruch: %d/%d%n",
-                    j.getIdentyfikator(),
-                    j.getNazwa(),
+        for (Jednostka jednostka : gracz.getJednostki()) {
+            Heks polozenie = jednostka.getPozycja();
+            String pozycja = polozenie == null ? "brak" : "(" + polozenie.getWspolrzednaQ() + "," + polozenie.getWspolrzednaR() + ")";
+            wyjscie.printf("  - %-6s %-9s %-7s | HP: %3d/%-3d | Atak: %2d | Obr: %2d | Ruch: %d/%d%n",
+                    jednostka.getIdentyfikator(),
+                    jednostka.getNazwa(),
                     pozycja,
-                    j.getPunktyZycia(),
-                    j.getAtak(),
-                    j.getObrona(),
-                    j.getPozostalyRuch(),
-                    j.getZasiegRuchu());
+                    jednostka.getPunktyZycia(),
+                    jednostka.getMaksymalnePunktyZycia(),
+                    jednostka.getAtak(),
+                    jednostka.getObrona(),
+                    jednostka.getPozostalyRuch(),
+                    jednostka.getZasiegRuchu());
         }
     }
 
@@ -378,25 +380,25 @@ public class WidokKonsolowy implements WidokGry {
                 continue;
             }
             for (Osada osada : inny.getOsady()) {
-                Heks p = osada.getPolozenie();
-                if (p.isOdkryty()) {
+                Heks polozenie = osada.getPolozenie();
+                if (polozenie.isOdkryty()) {
                     linie.add(String.format("  - Osada wroga: %s na (%d,%d) [Poz %d]",
-                            osada.getNazwa(), p.getWspolrzednaQ(), p.getWspolrzednaR(), osada.getPoziom()));
+                            osada.getNazwa(), polozenie.getWspolrzednaQ(), polozenie.getWspolrzednaR(), osada.getPoziom()));
                 }
             }
-            for (Jednostka j : inny.getJednostki()) {
-                Heks p = j.getPozycja();
-                if (j.czyZyje() && p != null && p.isOdkryty()) {
+            for (Jednostka jednostka : inny.getJednostki()) {
+                Heks polozenie = jednostka.getPozycja();
+                if (jednostka.czyZyje() && polozenie != null && polozenie.isOdkryty()) {
                     linie.add(String.format("  - %s (%s) na (%d,%d) | HP: %d",
-                            j.getIdentyfikator(), j.getNazwa(),
-                            p.getWspolrzednaQ(), p.getWspolrzednaR(), j.getPunktyZycia()));
+                            jednostka.getIdentyfikator(), jednostka.getNazwa(),
+                            polozenie.getWspolrzednaQ(), polozenie.getWspolrzednaR(), jednostka.getPunktyZycia()));
                 }
             }
         }
         if (!linie.isEmpty()) {
             wyjscie.println(koloruj("Widoczny wrog:", CZERWONY_POGRUBIONY));
-            for (String l : linie) {
-                wyjscie.println(l);
+            for (String liniaWroga : linie) {
+                wyjscie.println(liniaWroga);
             }
         }
     }
