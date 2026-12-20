@@ -50,11 +50,13 @@ public class Main {
 
         graczLudzki.dodajZasoby(Map.of(
                 TypZasobu.PRODUKCJA, 15,
-                TypZasobu.ZLOTO, 10
+                TypZasobu.ZLOTO, 10,
+                TypZasobu.ZYWNOSC, 12
         ));
         graczAI.dodajZasoby(Map.of(
                 TypZasobu.PRODUKCJA, 10,
-                TypZasobu.ZLOTO, 10
+                TypZasobu.ZLOTO, 10,
+                TypZasobu.ZYWNOSC, 12
         ));
 
         Heks bazaGracza = mapa.pobierzHeks(-2, 0);

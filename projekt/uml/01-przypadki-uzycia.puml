@@ -12,6 +12,7 @@ rectangle "Gra Strategiczna 4X" {
     usecase "Sprawdź dostępność heksu" as UC_SprawdzHeks
     usecase "Eksploruj mapę\nheksagonalną" as UC_Eksploruj
     usecase "Stocz walkę z wrogą\njednostką" as UC_Walka
+    usecase "Ulecz ranną jednostkę" as UC_Lecz
   }
 
   package "Osady i rozwój" {
@@ -28,6 +29,7 @@ rectangle "Gra Strategiczna 4X" {
 }
 
 Gracz --> UC_Ruch
+Gracz --> UC_Lecz
 Gracz --> UC_Osada
 Gracz --> UC_Rekrutuj
 Gracz --> UC_Tech

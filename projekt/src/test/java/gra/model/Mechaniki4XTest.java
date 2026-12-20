@@ -37,18 +37,19 @@ public class Mechaniki4XTest {
         Gracz gracz2 = new Gracz("Klan", true);
         Osada stolica = new Osada("Stolica", mapa.pobierzHeks(0, 0));
         gracz1.dodajOsade(stolica);
-        gracz1.dodajZasoby(Map.of(TypZasobu.PRODUKCJA, 30, TypZasobu.ZLOTO, 20));
+        gracz1.dodajZasoby(Map.of(TypZasobu.ZYWNOSC, 15, TypZasobu.PRODUKCJA, 30, TypZasobu.ZLOTO, 20));
 
         SilnikGry silnik = new SilnikGry(mapa, List.of(gracz1, gracz2));
         silnik.rozbudujOsade("Stolica");
         assertEquals(2, stolica.getPoziom());
+        assertEquals(Integer.valueOf(3), gracz1.getZasoby().get(TypZasobu.ZYWNOSC));
         assertEquals(Integer.valueOf(15), gracz1.getZasoby().get(TypZasobu.PRODUKCJA));
-        assertEquals(Integer.valueOf(10), gracz1.getZasoby().get(TypZasobu.ZLOTO));
+        assertEquals(Integer.valueOf(20), gracz1.getZasoby().get(TypZasobu.ZLOTO));
 
         silnik.zbudujBudynek("Stolica", "Biblioteka");
         assertTrue(stolica.getBudynki().contains("Biblioteka"));
         assertEquals(Integer.valueOf(3), gracz1.getZasoby().get(TypZasobu.PRODUKCJA));
-        assertEquals(Integer.valueOf(2), gracz1.getZasoby().get(TypZasobu.ZLOTO));
+        assertEquals(Integer.valueOf(12), gracz1.getZasoby().get(TypZasobu.ZLOTO));
     }
 
     @Test
@@ -183,5 +184,22 @@ public class Mechaniki4XTest {
         assertEquals(gracz, silnik.getAktywnyGracz());
         // Ruch i zakladanie osad przez AI nie moga odkrywac mgly wojny dla gracza
         assertFalse(mapa.pobierzHeks(1, 0).isOdkryty());
+    }
+
+    @Test
+    public void leczenieJednostkiZuzywaZywnoscINiePrzekraczaMaksymalnegoHP() {
+        MapaHeksagonalna mapa = MapaHeksagonalna.utworzMapeOkragla(1, TypTerenu.ROWNINA);
+        Gracz gracz1 = new Gracz("Imperium", false);
+        Gracz gracz2 = new Gracz("Klan", true);
+        Jednostka wojownik = FabrykaJednostek.utworzJednostke(TypJednostki.WOJOWNIK, "W-1", mapa.pobierzHeks(0, 0));
+        wojownik.otrzymajObrazenia(20); // 80/100 HP
+        gracz1.dodajJednostke(wojownik);
+        gracz1.dodajZasoby(Map.of(TypZasobu.ZYWNOSC, 15));
+
+        SilnikGry silnik = new SilnikGry(mapa, List.of(gracz1, gracz2));
+        silnik.uleczJednostke("W-1");
+
+        assertEquals(100, wojownik.getPunktyZycia()); // max 100, mimo +30
+        assertEquals(Integer.valueOf(5), gracz1.getZasoby().get(TypZasobu.ZYWNOSC));
     }
 }

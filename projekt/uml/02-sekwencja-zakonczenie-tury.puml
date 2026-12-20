@@ -76,6 +76,11 @@ opt [nastepnyGracz.isSterowanyPrzezAI()]
   end note
   WatekAI --> Kontroler : uruchomiono wątek AI
   deactivate WatekAI
+
+  Kontroler -> WatekAI : poczekajNaZakonczenie()
+  activate WatekAI
+  WatekAI --> Kontroler : zakończono turę AI
+  deactivate WatekAI
 end
 
 opt [czyNowaRunda - autozapis z warstwy kontrolera]
@@ -88,6 +93,11 @@ end
 Kontroler -> Widok : wyswietlKomunikat(informacjaOTurze)
 activate Widok
 Widok --> Gracz : komunikat o nowej turze
+deactivate Widok
+
+Kontroler -> Widok : wyswietlStanGry()
+activate Widok
+Widok --> Gracz : zaktualizowany widok mapy
 deactivate Widok
 
 deactivate Kontroler

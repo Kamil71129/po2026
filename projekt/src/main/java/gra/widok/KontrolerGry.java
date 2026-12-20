@@ -235,6 +235,13 @@ public class KontrolerGry {
                 }
                 rozpocznijBadanie(czesci[1].toUpperCase(Locale.ROOT));
             }
+            case "ulecz" -> {
+                if (czesci.length != 2) {
+                    widokGry.wyswietlBlad("Uzycie: ulecz <ID_jednostki>");
+                    return true;
+                }
+                uleczJednostke(czesci[1].toUpperCase(Locale.ROOT));
+            }
             default -> widokGry.wyswietlBlad("Nieznana komenda: '" + komenda + "'. Wpisz 'pomoc', aby zobaczyc liste.");
         }
         return true;
@@ -258,5 +265,14 @@ public class KontrolerGry {
             sb.append(czesci[i]);
         }
         return sb.toString();
+    }
+
+    public void uleczJednostke(String identyfikatorJednostki) {
+        try {
+            silnikGry.uleczJednostke(identyfikatorJednostki);
+            widokGry.wyswietlStanGry();
+        } catch (NiedozwolonyRuchException e) {
+            widokGry.wyswietlBlad(e.getMessage());
+        }
     }
 }

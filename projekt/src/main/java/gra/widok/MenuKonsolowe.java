@@ -57,6 +57,7 @@ public class MenuKonsolowe {
                 case "3" -> obsluzBadania();
                 case "4" -> kontroler.zakonczTure();
                 case "5" -> obsluzZapisLubWczytanie();
+                case "6" -> obsluzLeczenie();
                 case "0" -> {
                     kontroler.getWidokGry().wyswietlKomunikat("Dziekujemy za gre!");
                     dziala = false;
@@ -74,6 +75,7 @@ public class MenuKonsolowe {
         wyjscie.println("  [3] Badania (drzewko technologii)");
         wyjscie.println("  [4] Zakoncz ture");
         wyjscie.println("  [5] Zapisz / Wczytaj gre");
+        wyjscie.println("  [6] Ulecz jednostke (10 Zywn -> +30 HP)");
         wyjscie.println("  [0] Wyjscie");
     }
 
@@ -81,9 +83,9 @@ public class MenuKonsolowe {
         SilnikGry silnik = kontroler.getSilnikGry();
         Gracz gracz = silnik.getAktywnyGracz();
         List<Jednostka> jednostki = new ArrayList<>();
-        for (Jednostka j : gracz.getJednostki()) {
-            if (j.czyZyje() && j.getPozycja() != null) {
-                jednostki.add(j);
+        for (Jednostka jednostka : gracz.getJednostki()) {
+            if (jednostka.czyZyje() && jednostka.getPozycja() != null) {
+                jednostki.add(jednostka);
             }
         }
 
@@ -95,12 +97,12 @@ public class MenuKonsolowe {
         wyjscie.println();
         wyjscie.println("Wybierz jednostke:");
         for (int i = 0; i < jednostki.size(); i++) {
-            Jednostka j = jednostki.get(i);
-            Heks p = j.getPozycja();
+            Jednostka jednostka = jednostki.get(i);
+            Heks polozenie = jednostka.getPozycja();
             wyjscie.printf("  [%d] %s (%s) na (%d,%d) | HP: %d | Ruch: %d/%d%n",
-                    i + 1, j.getIdentyfikator(), j.getNazwa(),
-                    p.getWspolrzednaQ(), p.getWspolrzednaR(),
-                    j.getPunktyZycia(), j.getPozostalyRuch(), j.getZasiegRuchu());
+                    i + 1, jednostka.getIdentyfikator(), jednostka.getNazwa(),
+                    polozenie.getWspolrzednaQ(), polozenie.getWspolrzednaR(),
+                    jednostka.getPunktyZycia(), jednostka.getPozostalyRuch(), jednostka.getZasiegRuchu());
         }
         wyjscie.println("  [0] Powrot");
 
@@ -186,12 +188,13 @@ public class MenuKonsolowe {
             if (typ.getWymaganaTechnologia() != null && !gracz.czyZbadanoTechnologie(typ.getWymaganaTechnologia())) {
                 wymaganie = " [wymaga: " + typ.getWymaganaTechnologia() + "]";
             }
-            wyjscie.printf("  [%d] %-10s (Koszt: %d Prod, %d Zlota)%s%n",
-                    i + 1,
-                    typ.name(),
-                    koszt.getOrDefault(TypZasobu.PRODUKCJA, 0),
-                    koszt.getOrDefault(TypZasobu.ZLOTO, 0),
-                    wymaganie);
+            int kosztProd = koszt.getOrDefault(TypZasobu.PRODUKCJA, 0);
+            int kosztZlota = koszt.getOrDefault(TypZasobu.ZLOTO, 0);
+            int kosztZywn = koszt.getOrDefault(TypZasobu.ZYWNOSC, 0);
+            String opisKosztu = kosztZywn > 0
+                    ? kosztProd + " Prod, " + kosztZywn + " Zywn"
+                    : kosztProd + " Prod, " + kosztZlota + " Zlota";
+            wyjscie.printf("  [%d] %-10s (Koszt: %s)%s%n", i + 1, typ.name(), opisKosztu, wymaganie);
         }
         wyjscie.println("  [0] Powrot");
 
@@ -225,8 +228,8 @@ public class MenuKonsolowe {
     private void obsluzZalozenieOsady() {
         Gracz gracz = kontroler.getSilnikGry().getAktywnyGracz();
         List<Osadnik> osadnicy = new ArrayList<>();
-        for (Jednostka j : gracz.getJednostki()) {
-            if (j instanceof Osadnik osadnik && j.czyZyje() && j.getPozycja() != null) {
+        for (Jednostka jednostka : gracz.getJednostki()) {
+            if (jednostka instanceof Osadnik osadnik && jednostka.czyZyje() && jednostka.getPozycja() != null) {
                 osadnicy.add(osadnik);
             }
         }
@@ -241,9 +244,9 @@ public class MenuKonsolowe {
         } else {
             wyjscie.println("Wybierz Osadnika:");
             for (int i = 0; i < osadnicy.size(); i++) {
-                Heks p = osadnicy.get(i).getPozycja();
+                Heks pozycja = osadnicy.get(i).getPozycja();
                 wyjscie.printf("  [%d] %s na (%d,%d)%n", i + 1, osadnicy.get(i).getIdentyfikator(),
-                        p.getWspolrzednaQ(), p.getWspolrzednaR());
+                        pozycja.getWspolrzednaQ(), pozycja.getWspolrzednaR());
             }
             wyjscie.println("  [0] Powrot");
             int wybor = wczytajNumer(0, osadnicy.size());
@@ -282,9 +285,9 @@ public class MenuKonsolowe {
         wyjscie.println();
         wyjscie.println("Wybierz technologie do badania:");
         for (int i = 0; i < dostepne.size(); i++) {
-            Technologia t = dostepne.get(i);
+            Technologia technologia = dostepne.get(i);
             wyjscie.printf("  [%d] %s (Koszt: %d) - %s%n",
-                    i + 1, t.getNazwa(), t.getKosztNauki(), drzewko.pobierzOpisEfektu(t.getKod()));
+                    i + 1, technologia.getNazwa(), technologia.getKosztNauki(), drzewko.pobierzOpisEfektu(technologia.getKod()));
         }
         wyjscie.println("  [0] Powrot");
 
@@ -320,8 +323,8 @@ public class MenuKonsolowe {
         }
         wyjscie.println("Wybierz osade:");
         for (int i = 0; i < osady.size(); i++) {
-            Osada o = osady.get(i);
-            wyjscie.printf("  [%d] %s (Poz %d)%n", i + 1, o.getNazwa(), o.getPoziom());
+            Osada osada = osady.get(i);
+            wyjscie.printf("  [%d] %s (Poz %d)%n", i + 1, osada.getNazwa(), osada.getPoziom());
         }
         wyjscie.println("  [0] Powrot");
         int wybor = wczytajNumer(0, osady.size());
@@ -356,7 +359,7 @@ public class MenuKonsolowe {
             } else if (!gracz.getJednostki().contains(naHeksie) && naHeksie.czyZyje()) {
                 boolean wZasieguAtaku = (jednostka instanceof Lucznik lucznik)
                         ? (odleglosc >= 1 && odleglosc <= lucznik.getZasiegAtaku())
-                        : (silnik.obliczKosztRuchu(jednostka, heks, true) <= jednostka.getPozostalyRuch());
+                        : (odleglosc == 1 && silnik.obliczKosztRuchu(jednostka, heks, true) <= jednostka.getPozostalyRuch());
                 if (wZasieguAtaku && heks.isOdkryty()) {
                     String opis = "ATAK na " + naHeksie.getIdentyfikator()
                             + " (" + naHeksie.getNazwa() + ", HP: " + naHeksie.getPunktyZycia() + ")";
@@ -408,5 +411,34 @@ public class MenuKonsolowe {
     }
 
     private record CelRuchu(Heks heks, String opis, int priorytet, int odleglosc) {
+    }
+
+    private void obsluzLeczenie() {
+        Gracz gracz = kontroler.getSilnikGry().getAktywnyGracz();
+        List<Jednostka> ranne = new ArrayList<>();
+        for (Jednostka jednostka : gracz.getJednostki()) {
+            if (jednostka.czyZyje() && jednostka.getPunktyZycia() < jednostka.getMaksymalnePunktyZycia()) {
+                ranne.add(jednostka);
+            }
+        }
+        if (ranne.isEmpty()) {
+            kontroler.getWidokGry().wyswietlKomunikat("Wszystkie Twoje jednostki maja pelne zdrowie.");
+            return;
+        }
+
+        wyjscie.println();
+        wyjscie.println("Wybierz ranna jednostke do leczenia (10 Zywn -> +30 HP):");
+        for (int i = 0; i < ranne.size(); i++) {
+            Jednostka jednostka = ranne.get(i);
+            wyjscie.printf("  [%d] %s (%s) | HP: %d/%d%n",
+                    i + 1, jednostka.getIdentyfikator(), jednostka.getNazwa(),
+                    jednostka.getPunktyZycia(), jednostka.getMaksymalnePunktyZycia());
+        }
+        wyjscie.println("  [0] Powrot");
+
+        int wybor = wczytajNumer(0, ranne.size());
+        if (wybor > 0) {
+            kontroler.uleczJednostke(ranne.get(wybor - 1).getIdentyfikator());
+        }
     }
 }

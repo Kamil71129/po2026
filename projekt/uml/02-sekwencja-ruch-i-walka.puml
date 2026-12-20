@@ -22,82 +22,104 @@ activate Mapa
 Mapa --> Silnik : docelowyHeks
 deactivate Mapa
 
-Silnik -> AktywnaJednostka : czyWzasiegu(docelowyHeks)
-activate AktywnaJednostka
-AktywnaJednostka --> Silnik : wZasiegu
-deactivate AktywnaJednostka
+Silnik -> DocelowyHeks : getJednostka()
+activate DocelowyHeks
+DocelowyHeks --> Silnik : jednostkaNaCelu
+deactivate DocelowyHeks
 
-alt [cel poza zasięgiem lub teren nieprzejezdny]
-  Silnik --> Kontroler : rzuć NiedozwolonyRuchException
-  Kontroler -> Widok : wyswietlBlad(komunikatBledu)
-  activate Widok
-  Widok --> Gracz : informacja o błędzie
-  deactivate Widok
-else [docelowyHeks jest wolny]
-  Silnik -> AktywnaJednostka : przesunDo(docelowyHeks)
-  activate AktywnaJednostka
-  deactivate AktywnaJednostka
-
-  Silnik -> Mapa : odkryjOkolice(docelowyHeks, promienWidzenia)
+alt [docelowyHeks jest wolny]
+  Silnik -> Mapa : znajdzNajkrotszaSciezke(pozycjaStartowa, docelowyHeks, false)
   activate Mapa
+  Mapa --> Silnik : sciezka
   deactivate Mapa
 
-  Silnik -> Silnik : powiadomObserwatorow()
-  Silnik -> Widok : aktualizuj()
-  activate Widok
-  deactivate Widok
+  alt [sciezka pusta lub kosztRuchu > pozostalyRuch]
+    Silnik --> Kontroler : rzuć NiedozwolonyRuchException
+    Kontroler -> Widok : wyswietlBlad(komunikatBledu)
+    activate Widok
+    Widok --> Gracz : informacja o błędzie
+    deactivate Widok
+  else [ruch dozwolony]
+    Silnik -> AktywnaJednostka : przesunDo(docelowyHeks, kosztRuchu)
+    activate AktywnaJednostka
+    deactivate AktywnaJednostka
 
-  Silnik --> Kontroler : zakończono ruch
-  Kontroler -> Widok : wyswietlStanGry()
-  activate Widok
-  Widok --> Gracz : zaktualizowany widok mapy
-  deactivate Widok
-else [docelowyHeks zajęty przez wrogą jednostkę]
-  Silnik -> DocelowyHeks : getJednostka()
-  activate DocelowyHeks
-  DocelowyHeks --> Silnik : wrogaJednostka
-  deactivate DocelowyHeks
-
-  Silnik -> DocelowyHeks : getTeren()
-  activate DocelowyHeks
-  DocelowyHeks --> Silnik : teren
-  deactivate DocelowyHeks
-
-  Silnik -> Kalkulator : obliczObrazenia(aktywnaJednostka, wrogaJednostka, teren)
-  activate Kalkulator
-  Kalkulator --> Silnik : obrazenia
-  deactivate Kalkulator
-
-  Silnik -> WrogaJednostka : otrzymajObrazenia(obrazenia)
-  activate WrogaJednostka
-  deactivate WrogaJednostka
-
-  Silnik -> WrogaJednostka : czyZyje()
-  activate WrogaJednostka
-  WrogaJednostka --> Silnik : zyje
-  deactivate WrogaJednostka
-
-  opt [!zyje]
-    Silnik -> DocelowyHeks : usunJednostke()
-    activate DocelowyHeks
-    deactivate DocelowyHeks
-    opt [atak wręcz]
-      Silnik -> AktywnaJednostka : przesunDo(docelowyHeks)
-      activate AktywnaJednostka
-      deactivate AktywnaJednostka
+    loop [dla każdego kroku w sciezka]
+      Silnik -> Mapa : odkryjOkolice(krok, promienWidzenia)
+      activate Mapa
+      deactivate Mapa
     end
+
+    Silnik -> Silnik : powiadomObserwatorow()
+    Silnik -> Widok : aktualizuj()
+    activate Widok
+    deactivate Widok
+
+    Silnik --> Kontroler : zakończono ruch
+    Kontroler -> Widok : wyswietlStanGry()
+    activate Widok
+    Widok --> Gracz : zaktualizowany widok mapy
+    deactivate Widok
+  end
+else [docelowyHeks zajęty przez wrogą jednostkę]
+  opt [atak wręcz (nie Łucznik)]
+    Silnik -> Mapa : obliczKosztSciezki(pozycjaStartowa, docelowyHeks, true)
+    activate Mapa
+    Mapa --> Silnik : kosztDojscia
+    deactivate Mapa
   end
 
-  Silnik -> Silnik : powiadomObserwatorow()
-  Silnik -> Widok : aktualizuj()
-  activate Widok
-  deactivate Widok
+  alt [cel poza zasięgiem, brak sąsiedztwa wręcz lub jednostka już atakowała]
+    Silnik --> Kontroler : rzuć NiedozwolonyRuchException
+    Kontroler -> Widok : wyswietlBlad(komunikatBledu)
+    activate Widok
+    Widok --> Gracz : informacja o błędzie
+    deactivate Widok
+  else [atak dozwolony]
+    Silnik -> DocelowyHeks : getTeren()
+    activate DocelowyHeks
+    DocelowyHeks --> Silnik : teren
+    deactivate DocelowyHeks
 
-  Silnik --> Kontroler : zakończono walkę
-  Kontroler -> Widok : wyswietlStanGry()
-  activate Widok
-  Widok --> Gracz : zaktualizowany widok po starciu
-  deactivate Widok
+    Silnik -> Kalkulator : obliczObrazenia(aktywnaJednostka, wrogaJednostka, teren, bonusAtaku, bonusObrony)
+    activate Kalkulator
+    Kalkulator --> Silnik : obrazenia
+    deactivate Kalkulator
+
+    Silnik -> WrogaJednostka : otrzymajObrazenia(obrazenia)
+    activate WrogaJednostka
+    deactivate WrogaJednostka
+
+    Silnik -> WrogaJednostka : czyZyje()
+    activate WrogaJednostka
+    WrogaJednostka --> Silnik : zyje
+    deactivate WrogaJednostka
+
+    opt [!zyje]
+      Silnik -> DocelowyHeks : usunJednostke()
+      activate DocelowyHeks
+      deactivate DocelowyHeks
+      opt [atak wręcz]
+        Silnik -> AktywnaJednostka : przesunDo(docelowyHeks, kosztDojscia)
+        activate AktywnaJednostka
+        deactivate AktywnaJednostka
+        Silnik -> Mapa : odkryjOkolice(docelowyHeks, promienWidzenia)
+        activate Mapa
+        deactivate Mapa
+      end
+    end
+
+    Silnik -> Silnik : powiadomObserwatorow()
+    Silnik -> Widok : aktualizuj()
+    activate Widok
+    deactivate Widok
+
+    Silnik --> Kontroler : zakończono walkę
+    Kontroler -> Widok : wyswietlStanGry()
+    activate Widok
+    Widok --> Gracz : zaktualizowany widok po starciu
+    deactivate Widok
+  end
 end
 
 deactivate Silnik

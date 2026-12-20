@@ -36,12 +36,6 @@ public class JednostkiIFabrykaTest {
         assertEquals(2, osadnik.getZasiegRuchu());
     }
 
-//    @Test(expected = UnsupportedOperationException.class)
-//    public void wyjatekDlaOsadnikaNaObecnymEtapie() {
-//        Heks heks = new Heks(0,0, TypTerenu.ROWNINA);
-//        FabrykaJednostek.utworzJednostke(TypJednostki.OSADNIK, "0-1", heks);
-//    }
-
     @Test(expected = IllegalArgumentException.class)
     public void wyjatekDlaTypuJednostkiNull() {
         Heks heks = new  Heks(0,0, TypTerenu.ROWNINA);

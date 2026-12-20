@@ -50,8 +50,8 @@ public class Osada {
 
     public Map<TypZasobu, Integer> obliczKosztRozbudowy() {
         Map<TypZasobu, Integer> koszt = new EnumMap<>(TypZasobu.class);
+        koszt.put(TypZasobu.ZYWNOSC, poziom * 12);
         koszt.put(TypZasobu.PRODUKCJA, poziom * 15);
-        koszt.put(TypZasobu.ZLOTO, poziom * 10);
         return koszt;
     }
 

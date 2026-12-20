@@ -45,4 +45,21 @@ public class GraczTest {
         gracz.odnowPunktyRuchuJednostek();
         assertEquals(2, wojownik.getPozostalyRuch());
     }
+
+    @Test
+    public void zmianaAKtywnegoBadaniaZachowujeWczesniejszyPostep() {
+        Gracz gracz = new Gracz("Gracz 1", false);
+        DrzewkoTechnologii drzewkoTechnologii = new DrzewkoTechnologii();
+
+        gracz.ustawAktywneBadanie(drzewkoTechnologii.utworzTechnologie(DrzewkoTechnologii.KOD_ROLNICTWO));
+        gracz.dodajZasoby(Map.of(TypZasobu.NAUKA, 6));
+        gracz.wykonajPostepBadan();
+        assertEquals(6, gracz.getAktywneBadanie().getAktualnyPostep());
+
+        gracz.ustawAktywneBadanie(drzewkoTechnologii.utworzTechnologie(DrzewkoTechnologii.KOD_GORNICTWO));
+        gracz.ustawAktywneBadanie(drzewkoTechnologii.utworzTechnologie(DrzewkoTechnologii.KOD_ROLNICTWO));
+
+        assertEquals(6, gracz.getAktywneBadanie().getAktualnyPostep());
+
+    }
 }

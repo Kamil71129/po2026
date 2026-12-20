@@ -65,6 +65,9 @@ public class Gracz {
 
     public void ustawAktywneBadanie(Technologia technologia) {
         if (technologia == null) {
+            if (this.aktywneBadanie != null && !this.aktywneBadanie.czyZbadana()) {
+                zapisanePostepyBadan.put(this.aktywneBadanie.getKod(), this.aktywneBadanie.getAktualnyPostep());
+            }
             this.aktywneBadanie = null;
             return;
         }
