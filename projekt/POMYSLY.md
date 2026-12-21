@@ -1,0 +1,51 @@
+# Pomysły na dalszy rozwój projektu (Gra Strategiczna 4X)
+
+Lista ulepszeń do wdrożenia w kolejnych krokach (obecna wersja konsolowa jest już kompletna i w pełni działa — 50/50 testów JUnit, UML zsynchronizowany z kodem).
+
+## Uwagi od prowadzącego (priorytet)
+
+- [ ] **Wyniesienie drzewka technologii do pliku konfiguracyjnego JSON** (łatwe aktualizacje i dodawanie nowych technologii bez rekompilacji kodu):
+  - plik konfiguracyjny `src/main/resources/konfiguracja/technologie.json` (plus opcjonalna obsługa zewnętrznego pliku `Path` obok aplikacji),
+  - zapisanie w JSON zarówno metadanych (`kod`, `nazwa`, `kosztNauki`, `wymaganeKody`, `opisEfektu`), jak i efektów liczbowych (`bonusAtaku`, `bonusObrony`, `bonusyPrzychodu`),
+  - `DefinicjaTechnologii` + konstruktor `DrzewkoTechnologii(List<DefinicjaTechnologii>)` i metody liczące bonusy w `gra.model` (nadal zero importów Gsona w modelu!),
+  - loader np. `KonfiguracjaTechnologiiJson` w `gra.persystencja` z walidacją (brak duplikatów, istniejące `wymaganeKody`, obsługa `BladPersystencjiException`),
+  - wstrzykiwanie wczytanego `DrzewkoTechnologii` w `Main` do `SilnikGry` oraz `StanGryZapisJson`,
+  - testy jednostkowe wczytywania domyślnej i własnej konfiguracji (w tym z dodatkową, nową technologią) oraz błędnego pliku JSON.
+- [ ] **Rozdzielenie dużego diagramu klas (`03-diagram-klas.puml`) na kilka mniejszych, czytelniejszych plików**, np.:
+  - `03a-diagram-klas-model.puml` (pakiet `gra.model` — lub dodatkowo podział na rdzeń/jednostki i AI/rozwój),
+  - `03b-diagram-klas-persystencja.puml` (pakiet `gra.persystencja` + DTO + relacja z `SilnikGry`),
+  - `03c-diagram-klas-widok.puml` (pakiet `gra.widok` + ewentualnie `gra.gui` + relacje z `Obserwator`/`SilnikGry`/`RepozytoriumStanuGry`),
+  - opcjonalnie ogólny diagram przeglądowy architektury (relacje między pakietami MVC + persystencja).
+
+## Małe ulepszenia rozgrywki (ok. 3–10 min każde)
+
+- [ ] **Tematyczne bonusy dla budynków** (`Osada.obliczPrzychod()` + opisy w `MenuKonsolowe`):
+  - `Spichlerz` → `+4 Żywności/turę`
+  - `Biblioteka` → `+3 Nauki/turę`
+  - `Koszary` → `+4 Produkcji/turę`
+  - `Targowisko` → `+4 Złota/turę`
+  - dowolny inny budynek wpisany komendą → domyślny bonus (`+2 Produkcji, +1 Nauki`)
+- [ ] **Mądrzejsze AI — leczenie jednostek i budowa budynków** (`ProstaStrategiaAI`):
+  - leczenie rannych jednostek AI za `10 Żywności` (gdy `HP <= maxHP - 20`),
+  - stawianie budynków w osadzie AI, gdy ma nadmiar Produkcji i Złota.
+- [ ] **Menu startowe przy uruchomieniu gry** (`Main` / `MenuKonsolowe`):
+  - gdy `zapis_gry.json` istnieje na dysku, wybór na starcie: `[1] Nowa gra` / `[2] Kontynuuj zapisaną grę`.
+- [ ] **Losowa mapa w każdej nowej partii** (`Main`):
+  - zachować `utworzGreStartowa()` ze stałym ziarnem `2026L` (pod deterministyczne testy),
+  - dodać przeciążenie z losowym ziarnem (`System.currentTimeMillis()`) dla rozgrywki z `main()`.
+- [ ] **Wiele slotów zapisu (opcjonalnie)** (`StanGryZapisJson` / `MenuKonsolowe`):
+  - zapisywanie w katalogu `zapisy/` (już dodanym do `.gitignore`), np. `zapisy/autosave.json` + własne nazwy zapisów.
+
+## Większe rozszerzenie (opcjonalne)
+
+- [ ] **GUI w JavaFX (`gra.gui`)** — druga, wymienna warstwa prezentacji obok `gra.widok` (bez zmian w `gra.model`):
+  - dopisanie zależności JavaFX `21.0.5` + `javafx-maven-plugin 0.0.8` do `projekt/pom.xml` (tak jak w `lab/pom.xml`),
+  - `GraApp` + `GraController implements WidokGry` (z `Platform.runLater(...)` pod wątek `WatekTuryAI`),
+  - klikalna plansza z sześciokątów (`Polygon`) z kolorami terenów, mgłą wojny, podświetlaniem ścieżki z `znajdzNajkrotszaSciezke()` oraz paskami HP z `getMaksymalnePunktyZycia()`,
+  - osobne okno modalne `DrzewkoTechnologiiController` (drugi kontroler jak w PDF),
+  - dopisanie pakietu `gra.gui` do `projekt/uml/03-diagram-klas.puml`.
+
+## Przed samym oddaniem
+
+- [ ] Uzupełnić `projekt/README.md` o krótki opis gry, instrukcję uruchomienia (`gra.Main`, `mvn test`), strukturę pakietów i listę zastosowanych wzorców projektowych.
+- [ ] Usunąć ten plik roboczy (`POMYSLY.md`) albo zamienić na notatkę w dokumentacji, jeśli nie będzie już potrzebny.
