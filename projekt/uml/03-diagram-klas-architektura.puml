@@ -1,0 +1,57 @@
+@startuml
+title Architektura MVC i warstwy projektu (przegląd)
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 40
+skinparam ranksep 50
+hide empty members
+
+package "gra (start)" {
+  class Main
+}
+
+package "gra.widok  [View + Controller]" {
+  class MenuKonsolowe
+  class KontrolerGry
+  interface WidokGry
+  class WidokKonsolowy
+}
+
+package "gra.persystencja  [I/O + DTO]" {
+  interface RepozytoriumStanuGry
+  class StanGryZapisJson
+}
+
+package "gra.model  [Model - logika 4X]" {
+  interface Obserwator {
+    + aktualizuj(): void
+  }
+  class SilnikGry
+  class WatekTuryAI
+}
+
+note bottom of SilnikGry
+  Model (gra.model) nie zna widoku ani persystencji.
+  Komunikacja zwrotna do widoku działa wyłącznie przez Obserwator.
+  Szczegóły klas: 03a–03b (model), 03c (persystencja), 03d (widok).
+end note
+
+Main ..> KontrolerGry : tworzy i uruchamia
+Main ..> MenuKonsolowe : uruchamia
+
+MenuKonsolowe --> KontrolerGry
+WidokGry --|> Obserwator
+WidokKonsolowy ..|> WidokGry
+WidokKonsolowy --> SilnikGry
+
+KontrolerGry --> SilnikGry
+KontrolerGry --> WidokGry
+KontrolerGry --> RepozytoriumStanuGry
+KontrolerGry --> WatekTuryAI
+
+StanGryZapisJson ..|> RepozytoriumStanuGry
+StanGryZapisJson ..> SilnikGry : zapisuje / wczytuje
+
+SilnikGry o-- "*" Obserwator
+WatekTuryAI --> SilnikGry : synchronized
+@enduml

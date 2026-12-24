@@ -1,0 +1,210 @@
+@startuml
+title Diagram klas — Model: Silnik, Rozwój i AI (gra.model)
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 35
+skinparam ranksep 45
+
+interface "java.lang.Runnable" as Runnable {
+  + run(): void
+}
+
+class MapaHeksagonalna <<gra.model (03a)>> #F3F4F6
+class Heks <<gra.model (03a)>> #F3F4F6
+interface Jednostka <<gra.model (03a)>> #F3F4F6
+enum TypTerenu <<gra.model (03a)>> #F3F4F6
+
+hide MapaHeksagonalna members
+hide Heks members
+hide Jednostka members
+hide TypTerenu members
+
+package "gra.model" {
+
+  interface Obserwator {
+    + aktualizuj(): void
+  }
+
+  interface Obserwowany {
+    + zarejestrujObserwatora(obserwator: Obserwator): void
+    + wyrejestrujObserwatora(obserwator: Obserwator): void
+    + powiadomObserwatorow(): void
+  }
+
+  class SilnikGry {
+    - int numerTury
+    - int indeksAktywnegoGracza
+    - int licznikJednostek
+    - Gracz zwyciezca
+    - String powodZwyciestwa
+    - MapaHeksagonalna mapa
+    - List<Gracz> gracze
+    - KalkulatorWalki kalkulatorWalki
+    - DrzewkoTechnologii drzewkoTechnologii
+    - List<Obserwator> obserwatorzy
+    - Set<String> jednostkiKtoreAtakowaly
+    - List<String> ostatnieZdarzenia
+    + zarejestrujObserwatora(obserwator: Obserwator): void
+    + wyrejestrujObserwatora(obserwator: Obserwator): void
+    + powiadomObserwatorow(): void
+    + wykonajRuchLubAtak(identyfikatorJednostki: String, wspolrzednaQ: int, wspolrzednaR: int): void
+    + zalozOsade(identyfikatorOsadnika: String, nazwaOsady: String): Osada
+    + rozbudujOsade(nazwaOsady: String): void
+    + zbudujBudynek(nazwaOsady: String, nazwaBudynku: String): void
+    + rekrutujJednostke(nazwaOsady: String, typJednostki: TypJednostki): Jednostka
+    + rozpocznijBadanie(kodTechnologii: String): void
+    + uleczJednostke(identyfikatorJednostki: String): void
+    + zakonczTure(): boolean
+    + przejdzDoKolejnegoGracza(): void
+    + wykonajZsynchronizowanaAkcjeAI(strategiaAI: StrategiaAI): void
+    + getNumerTury(): int
+    + getIndeksAktywnegoGracza(): int
+    + getAktywnyGracz(): Gracz
+    + getMapa(): MapaHeksagonalna
+    + getGracze(): List<Gracz>
+    + getDrzewkoTechnologii(): DrzewkoTechnologii
+    + czyGraZakonczona(): boolean
+    + getZwyciezca(): Gracz
+    + getPowodZwyciestwa(): String
+    + obliczKosztRuchu(jednostka: Jednostka, docelowyHeks: Heks, pozwolNaZajetyCel: boolean): int
+    + getOstatnieZdarzenia(): List<String>
+    + pobierzIOczyscZdarzenia(): List<String>
+  }
+
+  class NiedozwolonyRuchException {
+    + NiedozwolonyRuchException(wiadomosc: String)
+  }
+
+  class KalkulatorWalki {
+    + obliczObrazenia(atakujacy: Jednostka, obronca: Jednostka, teren: TypTerenu): int
+    + obliczObrazenia(atakujacy: Jednostka, obronca: Jednostka, teren: TypTerenu, bonusAtakuTechnologii: int, bonusObronyTechnologii: int): int
+  }
+
+  interface StrategiaAI {
+    + wykonajDecyzje(silnikGry: SilnikGry, graczKomputerowy: Gracz): void
+  }
+
+  class ProstaStrategiaAI {
+    + wykonajDecyzje(silnikGry: SilnikGry, graczKomputerowy: Gracz): void
+  }
+
+  class WatekTuryAI {
+    - SilnikGry silnikGry
+    - StrategiaAI strategiaAI
+    + getSilnikGry(): SilnikGry
+    + getStrategiaAI(): StrategiaAI
+    + uruchomTureAsynchronicznie(): void
+    + poczekajNaZakonczenie(): void
+    + run(): void
+  }
+
+  enum TypZasobu {
+    ZYWNOSC
+    PRODUKCJA
+    NAUKA
+    ZLOTO
+  }
+
+  class Gracz {
+    - String nazwa
+    - boolean sterowanyPrzezAI
+    - Map<TypZasobu, Integer> zasoby
+    - List<Osada> osady
+    - List<Jednostka> jednostki
+    - Set<Technologia> zbadaneTechnologie
+    - Technologia aktywneBadanie
+    - Map<String, Integer> zapisanePostepyBadan
+    + getNazwa(): String
+    + isSterowanyPrzezAI(): boolean
+    + getZasoby(): Map<TypZasobu, Integer>
+    + getOsady(): List<Osada>
+    + getJednostki(): List<Jednostka>
+    + getZbadaneTechnologie(): Set<Technologia>
+    + getAktywneBadanie(): Technologia
+    + czyZbadanoTechnologie(kod: String): boolean
+    + ustawAktywneBadanie(technologia: Technologia): void
+    + dodajOsade(osada: Osada): void
+    + usunOsade(osada: Osada): void
+    + dodajJednostke(jednostka: Jednostka): void
+    + usunJednostke(jednostka: Jednostka): void
+    + czyPosiadaZasoby(koszt: Map<TypZasobu, Integer>): boolean
+    + zuzyjZasoby(koszt: Map<TypZasobu, Integer>): void
+    + dodajZasoby(przychod: Map<TypZasobu, Integer>): void
+    + wykonajPostepBadan(): void
+    + odblokujTechnologie(technologia: Technologia): void
+    + odnowPunktyRuchuJednostek(): void
+    + maAktywneSily(): boolean
+  }
+
+  class Osada {
+    - String nazwa
+    - int poziom
+    - Heks polozenie
+    - List<String> budynki
+    + getNazwa(): String
+    + getPoziom(): int
+    + getPolozenie(): Heks
+    + getBudynki(): List<String>
+    + dodajBudynek(nazwaBudynku: String): void
+    + rozbuduj(): void
+    + obliczKosztRozbudowy(): Map<TypZasobu, Integer>
+    + obliczKosztBudynku(): Map<TypZasobu, Integer>
+    + obliczPrzychod(): Map<TypZasobu, Integer>
+  }
+
+  class Technologia {
+    - String kod
+    - String nazwa
+    - int kosztNauki
+    - int aktualnyPostep
+    - Set<String> wymaganeKody
+    + getKod(): String
+    + getNazwa(): String
+    + getKosztNauki(): int
+    + getAktualnyPostep(): int
+    + getWymaganeKody(): Set<String>
+    + dodajPostep(punktyNauki: int): void
+    + czyZbadana(): boolean
+    + czySpelniaWymagania(zbadaneTechnologie: Set<Technologia>): boolean
+  }
+
+  class DrzewkoTechnologii {
+    + utworzTechnologie(kod: String): Technologia
+    + pobierzWszystkieTechnologie(): List<Technologia>
+    + pobierzDostepneDoBadania(gracz: Gracz): List<Technologia>
+    + czyZbadanoWszystkie(gracz: Gracz): boolean
+    + pobierzOpisEfektu(kod: String): String
+    + getLiczbaTechnologii(): int
+  }
+
+  note right of SilnikGry
+    Metody modyfikujące stan oraz wykonajZsynchronizowanaAkcjeAI()
+    są synchronizowane (synchronized) dla wątku WatekTuryAI.
+  end note
+
+  SilnikGry ..|> Obserwowany
+  SilnikGry "1" *-- "1" MapaHeksagonalna
+  SilnikGry "1" *-- "1" KalkulatorWalki
+  SilnikGry "1" *-- "1" DrzewkoTechnologii
+  SilnikGry "1" o-- "2..*" Gracz
+  SilnikGry "1" o-- "*" Obserwator
+  SilnikGry ..> NiedozwolonyRuchException : rzuca
+
+  KalkulatorWalki ..> Jednostka
+  KalkulatorWalki ..> TypTerenu
+
+  ProstaStrategiaAI ..|> StrategiaAI
+  WatekTuryAI ..|> Runnable
+  WatekTuryAI --> SilnikGry : synchronizuje dostęp
+  WatekTuryAI --> StrategiaAI
+  StrategiaAI ..> SilnikGry
+  StrategiaAI ..> Gracz
+
+  DrzewkoTechnologii ..> Technologia : tworzy
+  Gracz "1" o-- "0..*" Osada
+  Gracz "1" o-- "0..*" Jednostka
+  Gracz "1" o-- "0..*" Technologia
+  Gracz ..> TypZasobu
+  Osada "1" --> "1" Heks
+}
+@enduml
