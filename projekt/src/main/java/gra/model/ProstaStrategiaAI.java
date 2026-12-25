@@ -2,8 +2,14 @@ package gra.model;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Random;
 
 public class ProstaStrategiaAI implements StrategiaAI {
+    private static final int PROG_BRAKUJACEGO_ZDROWIA = 20;
+    private static final List<String> DOSTEPNE_BUDYNKI = List.of("Biblioteka", "Koszary", "Spichlerz", "Targowisko");
+    private final Random random = new Random();
+
     @Override
     public void wykonajDecyzje(SilnikGry silnikGry, Gracz graczKomputerowy) {
         if (silnikGry == null || graczKomputerowy == null) {
@@ -15,6 +21,7 @@ public class ProstaStrategiaAI implements StrategiaAI {
 
         wybierzBadanieJesliBrak(silnikGry, graczKomputerowy);
         sprobujZalozycOsade(silnikGry, graczKomputerowy);
+        sprobujUleczycJednostki(silnikGry, graczKomputerowy);
         sprobujZrekrutowacLubRozbudowac(silnikGry, graczKomputerowy);
 
         MapaHeksagonalna mapa = silnikGry.getMapa();
@@ -110,9 +117,54 @@ public class ProstaStrategiaAI implements StrategiaAI {
         if (graczAI.czyPosiadaZasoby(glownaOsada.obliczKosztRozbudowy())) {
             try {
                 silnikGry.rozbudujOsade(glownaOsada.getNazwa());
+                return;
             } catch (NiedozwolonyRuchException ignored) {
                 // Nie udalo sie rozbudowac osady
             }
+        }
+
+        if(!graczAI.getJednostki().isEmpty()){
+            sprobujZbudowacBudynek(silnikGry, graczAI, glownaOsada);
+        }
+    }
+
+    private void sprobujUleczycJednostki(SilnikGry silnikGry, Gracz graczAI) {
+        Map<TypZasobu, Integer> kosztLeczenia = Map.of(TypZasobu.ZYWNOSC, SilnikGry.KOSZT_LECZENIA_ZYWNOSC);
+        for (Jednostka jednostka : new ArrayList<>(graczAI.getJednostki())) {
+            if(!jednostka.czyZyje()) {
+                continue;
+            }
+            boolean wymagaLeczenia = jednostka.getPunktyZycia() <= jednostka.getMaksymalnePunktyZycia() - PROG_BRAKUJACEGO_ZDROWIA;
+            if (wymagaLeczenia && graczAI.czyPosiadaZasoby(kosztLeczenia)) {
+                try {
+                    silnikGry.uleczJednostke(jednostka.getIdentyfikator());
+                }
+                catch (NiedozwolonyRuchException ignored) {
+                    //brak zasobow albo juz wyleczona
+                }
+            }
+        }
+    }
+
+    private void sprobujZbudowacBudynek(SilnikGry silnikGry, Gracz graczAI, Osada osada) {
+        if (!graczAI.czyPosiadaZasoby(osada.obliczKosztBudynku())) {
+            return;
+        }
+        List<String> brakujaceBudynki = new ArrayList<>();
+        for (String nazwaBudynku : DOSTEPNE_BUDYNKI) {
+            if (!osada.getBudynki().contains(nazwaBudynku)) {
+                brakujaceBudynki.add(nazwaBudynku);
+            }
+        }
+        if (brakujaceBudynki.isEmpty()) {
+            return;
+        }
+        String wybranyBudynek = brakujaceBudynki.get(random.nextInt(brakujaceBudynki.size()));
+        try {
+            silnikGry.zbudujBudynek(osada.getNazwa(), wybranyBudynek);
+        }
+        catch  (NiedozwolonyRuchException ignored) {
+            // Nie udalo sie zbudowac
         }
     }
 

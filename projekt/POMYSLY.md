@@ -1,6 +1,6 @@
 # Pomysły na dalszy rozwój projektu (Gra Strategiczna 4X)
 
-Lista ulepszeń do wdrożenia w kolejnych krokach (obecna wersja konsolowa jest już kompletna i w pełni działa — 50/50 testów JUnit, UML zsynchronizowany z kodem).
+Lista ulepszeń do wdrożenia w kolejnych krokach (obecna wersja konsolowa jest już kompletna i w pełni działa — 52/52 testów JUnit, UML zsynchronizowany z kodem).
 
 ## Uwagi od prowadzącego (priorytet)
 
@@ -15,15 +15,15 @@ Lista ulepszeń do wdrożenia w kolejnych krokach (obecna wersja konsolowa jest 
 
 ## Małe ulepszenia rozgrywki (ok. 3–10 min każde)
 
-- [ ] **Tematyczne bonusy dla budynków** (`Osada.obliczPrzychod()` + opisy w `MenuKonsolowe`):
+- [x] **Tematyczne bonusy dla budynków** (`Osada.obliczPrzychod()` + opisy w `MenuKonsolowe`):
   - `Spichlerz` → `+4 Żywności/turę`
   - `Biblioteka` → `+3 Nauki/turę`
   - `Koszary` → `+4 Produkcji/turę`
   - `Targowisko` → `+4 Złota/turę`
   - dowolny inny budynek wpisany komendą → domyślny bonus (`+2 Produkcji, +1 Nauki`)
-- [ ] **Mądrzejsze AI — leczenie jednostek i budowa budynków** (`ProstaStrategiaAI`):
+- [x] **Mądrzejsze AI — leczenie jednostek i budowa budynków** (`ProstaStrategiaAI`):
   - leczenie rannych jednostek AI za `10 Żywności` (gdy `HP <= maxHP - 20`),
-  - stawianie budynków w osadzie AI, gdy ma nadmiar Produkcji i Złota.
+  - stawianie pseudolosowych budynków w osadzie AI, gdy ma nadmiar Produkcji i Złota.
 - [ ] **Menu startowe przy uruchomieniu gry** (`Main` / `MenuKonsolowe`):
   - gdy `zapis_gry.json` istnieje na dysku, wybór na starcie: `[1] Nowa gra` / `[2] Kontynuuj zapisaną grę`.
 - [ ] **Losowa mapa w każdej nowej partii** (`Main`):
