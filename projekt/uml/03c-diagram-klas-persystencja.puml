@@ -1,0 +1,119 @@
+@startuml
+title Diagram klas — Warstwa Persystencji JSON i DTO (gra.persystencja)
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 35
+skinparam ranksep 45
+
+class SilnikGry <<gra.model>> #F3F4F6
+hide SilnikGry members
+
+package "gra.persystencja" {
+
+  interface RepozytoriumStanuGry {
+    + zapisz(silnikGry: SilnikGry): void
+    + wczytaj(): SilnikGry
+  }
+
+  class StanGryZapisJson {
+    - Path sciezkaPliku
+    + getSciezkaPliku(): Path
+    + zapisz(silnikGry: SilnikGry): void
+    + wczytaj(): SilnikGry
+  }
+
+  class BladPersystencjiException {
+    + BladPersystencjiException(wiadomosc: String)
+    + BladPersystencjiException(wiadomosc: String, przyczyna: Throwable)
+  }
+
+  class StanGryDane {
+    - int numerTury
+    - int indeksAktywnegoGracza
+    - List<HeksDane> heksy
+    - List<GraczDane> gracze
+    - List<JednostkaDane> jednostki
+    - List<OsadaDane> osady
+    + getNumerTury(): int
+    + getIndeksAktywnegoGracza(): int
+    + getHeksy(): List<HeksDane>
+    + getGracze(): List<GraczDane>
+    + getJednostki(): List<JednostkaDane>
+    + getOsady(): List<OsadaDane>
+  }
+
+  class HeksDane {
+    - int wspolrzednaQ
+    - int wspolrzednaR
+    - String typTerenu
+    - boolean odkryty
+    + getWspolrzednaQ(): int
+    + getWspolrzednaR(): int
+    + getTypTerenu(): String
+    + isOdkryty(): boolean
+  }
+
+  class GraczDane {
+    - String nazwa
+    - boolean sterowanyPrzezAI
+    - Map<String, Integer> zasoby
+    - Set<String> kodyZbadanychTechnologii
+    - String kodAktywnegoBadania
+    - int postepAktywnegoBadania
+    + getNazwa(): String
+    + isSterowanyPrzezAI(): boolean
+    + getZasoby(): Map<String, Integer>
+    + getKodyZbadanychTechnologii(): Set<String>
+    + getKodAktywnegoBadania(): String
+    + getPostepAktywnegoBadania(): int
+  }
+
+  class JednostkaDane {
+    - String identyfikator
+    - String typJednostki
+    - String nazwaWlasciciela
+    - int punktyZycia
+    - int pozostalyRuch
+    - int pozycjaQ
+    - int pozycjaR
+    + getIdentyfikator(): String
+    + getTypJednostki(): String
+    + getNazwaWlasciciela(): String
+    + getPunktyZycia(): int
+    + getPozostalyRuch(): int
+    + getPozycjaQ(): int
+    + getPozycjaR(): int
+  }
+
+  class OsadaDane {
+    - String nazwa
+    - String nazwaWlasciciela
+    - int poziom
+    - int polozenieQ
+    - int polozenieR
+    - List<String> budynki
+    + getNazwa(): String
+    + getNazwaWlasciciela(): String
+    + getPoziom(): int
+    + getPolozenieQ(): int
+    + getPolozenieR(): int
+    + getBudynki(): List<String>
+  }
+
+  note bottom of StanGryDane
+    Płaskie klasy danych (DTO) zapobiegają duplikacji
+    współdzielonych referencji (Heks <-> Jednostka, Osada -> Heks)
+    podczas serializacji JSON przez Gson.
+  end note
+
+  StanGryZapisJson ..|> RepozytoriumStanuGry
+  StanGryZapisJson ..> SilnikGry : konwertuje
+  StanGryZapisJson ..> StanGryDane : zapisuje i odczytuje
+  StanGryZapisJson ..> BladPersystencjiException : rzuca
+
+  StanGryDane "1" *-- "*" HeksDane
+  StanGryDane "1" *-- "*" GraczDane
+  StanGryDane "1" *-- "*" JednostkaDane
+  StanGryDane "1" *-- "*" OsadaDane
+}
+@enduml

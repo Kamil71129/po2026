@@ -1,0 +1,151 @@
+@startuml
+title Diagram klas — Model: Mapa i Jednostki (gra.model)
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 35
+skinparam ranksep 45
+
+class Osada <<gra.model (03b)>> #F3F4F6
+hide Osada members
+
+package "gra.model" {
+
+  together {
+    enum TypTerenu {
+      ROWNINA
+      LAS
+      GORY
+      WODA
+      + getKosztRuchu(): int
+      + getBonusObrony(): int
+      + isPrzejezdny(): boolean
+    }
+
+    class Heks {
+      - int wspolrzednaQ
+      - int wspolrzednaR
+      - TypTerenu teren
+      - boolean odkryty
+      - Jednostka jednostka
+      + {static} utworzKlucz(wspolrzednaQ: int, wspolrzednaR: int): String
+      + obliczOdlegloscDo(innyHeks: Heks): int
+      + getWspolrzednaQ(): int
+      + getWspolrzednaR(): int
+      + getTeren(): TypTerenu
+      + isOdkryty(): boolean
+      + odkryj(): void
+      + getJednostka(): Jednostka
+      + setJednostka(jednostka: Jednostka): void
+      + usunJednostke(): void
+    }
+
+    class MapaHeksagonalna {
+      - Map<String, Heks> heksy
+      + {static} utworzMapeOkragla(promien: int, domyslnyTeren: TypTerenu): MapaHeksagonalna
+      + dodajHeks(heks: Heks): void
+      + getHeksy(): Map<String, Heks>
+      + pobierzHeks(wspolrzednaQ: int, wspolrzednaR: int): Heks
+      + pobierzSasiadow(heks: Heks): List<Heks>
+      + odkryjOkolice(centrumHeks: Heks, promienWidzenia: int): void
+      + znajdzNajkrotszaSciezke(start: Heks, cel: Heks, pozwolNaZajetyCel: boolean): List<Heks>
+      + obliczKosztSciezki(start: Heks, cel: Heks, pozwolNaZajetyCel: boolean): int
+    }
+  }
+
+  enum TypJednostki {
+    ZWIADOWCA
+    WOJOWNIK
+    OSADNIK
+    LUCZNIK
+    + getKosztRekrutacji(): Map<TypZasobu, Integer>
+    + getWymaganaTechnologia(): String
+  }
+
+  class FabrykaJednostek {
+    + {static} utworzJednostke(typJednostki: TypJednostki, identyfikator: String, pozycjaStartowa: Heks): Jednostka
+  }
+
+  interface Jednostka {
+    + getIdentyfikator(): String
+    + getNazwa(): String
+    + getPunktyZycia(): int
+    + getMaksymalnePunktyZycia(): int
+    + getAtak(): int
+    + getObrona(): int
+    + getZasiegRuchu(): int
+    + getPozostalyRuch(): int
+    + getPozycja(): Heks
+    + czyWzasiegu(docelowyHeks: Heks): boolean
+    + przesunDo(docelowyHeks: Heks): void
+    + przesunDo(docelowyHeks: Heks, kosztRuchu: int): void
+    + otrzymajObrazenia(iloscObrazen: int): void
+    + ulecz(iloscPunktowZycia: int): void
+    + czyZyje(): boolean
+    + odnowRuch(): void
+  }
+
+  abstract class AbstrakcyjnaJednostka {
+    - String identyfikator
+    - String nazwa
+    - int punktyZycia
+    - int maksymalnePunktyZycia
+    - int atak
+    - int obrona
+    - int zasiegRuchu
+    - int pozostalyRuch
+    - Heks pozycja
+    + getIdentyfikator(): String
+    + getNazwa(): String
+    + getPunktyZycia(): int
+    + getMaksymalnePunktyZycia(): int
+    + getAtak(): int
+    + getObrona(): int
+    + getZasiegRuchu(): int
+    + getPozostalyRuch(): int
+    + getPozycja(): Heks
+    + czyWzasiegu(docelowyHeks: Heks): boolean
+    + przesunDo(docelowyHeks: Heks): void
+    + przesunDo(docelowyHeks: Heks, kosztRuchu: int): void
+    + otrzymajObrazenia(iloscObrazen: int): void
+    + ulecz(iloscPunktowZycia: int): void
+    + czyZyje(): boolean
+    + odnowRuch(): void
+    + odtworzStan(punktyZycia: int, pozostalyRuch: int): void
+    # wyczyscPozycje(): void
+  }
+
+  class Zwiadowca {
+    - int zasiegWidzenia
+    + getZasiegWidzenia(): int
+  }
+
+  class Wojownik {
+    - int premiaAtaku
+    + getPremiaAtaku(): int
+  }
+
+  class Osadnik {
+    + zalozOsade(nazwaOsady: String): Osada
+  }
+
+  class Lucznik {
+    - int zasiegAtaku
+    + getZasiegAtaku(): int
+  }
+
+  MapaHeksagonalna "1" *-- "1..*" Heks
+  Heks --> TypTerenu
+  Heks "0..1" o-- "0..1" Jednostka
+
+  FabrykaJednostek ..> Jednostka : tworzy
+  FabrykaJednostek ..> TypJednostki
+
+  AbstrakcyjnaJednostka ..|> Jednostka
+  Zwiadowca --|> AbstrakcyjnaJednostka
+  Wojownik --|> AbstrakcyjnaJednostka
+  Osadnik --|> AbstrakcyjnaJednostka
+  Lucznik --|> AbstrakcyjnaJednostka
+
+  Osadnik ..> Osada : tworzy
+}
+@enduml

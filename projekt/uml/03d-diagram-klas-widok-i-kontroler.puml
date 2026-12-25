@@ -1,0 +1,100 @@
+@startuml
+title Diagram klas — Warstwa Widoku i Kontrolera (gra.widok + Main)
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 35
+skinparam ranksep 45
+
+interface Obserwator <<gra.model>> #F3F4F6 {
+  + aktualizuj(): void
+}
+class SilnikGry <<gra.model>> #F3F4F6
+interface StrategiaAI <<gra.model>> #F3F4F6
+class WatekTuryAI <<gra.model>> #F3F4F6
+interface RepozytoriumStanuGry <<gra.persystencja>> #F3F4F6
+
+hide SilnikGry members
+hide StrategiaAI members
+hide WatekTuryAI members
+hide RepozytoriumStanuGry members
+
+package "gra" {
+  class Main {
+    + {static} main(args: String[]): void
+    + {static} utworzGreStartowa(): SilnikGry
+  }
+}
+
+package "gra.widok" {
+
+  interface WidokGry {
+    + wyswietlStanGry(): void
+    + wyswietlKomunikat(komunikat: String): void
+    + wyswietlBlad(komunikatBledu: String): void
+    + wyswietlDrzewkoTechnologii(): void
+    + wyswietlPomoc(): void
+    + ustawSilnikGry(silnikGry: SilnikGry): void
+  }
+
+  class WidokKonsolowy {
+    - SilnikGry silnikGry
+    + getSilnikGry(): SilnikGry
+    + getLiczbaAktualizacji(): int
+    + ustawSilnikGry(silnikGry: SilnikGry): void
+    + aktualizuj(): void
+    + wyswietlStanGry(): void
+    + wyswietlKomunikat(komunikat: String): void
+    + wyswietlBlad(komunikatBledu: String): void
+    + wyswietlDrzewkoTechnologii(): void
+    + wyswietlPomoc(): void
+  }
+
+  class KontrolerGry {
+    - SilnikGry silnikGry
+    - WidokGry widokGry
+    - RepozytoriumStanuGry repozytoriumStanuGry
+    - StrategiaAI strategiaAI
+    - WatekTuryAI watekTuryAI
+    + getSilnikGry(): SilnikGry
+    + getWidokGry(): WidokGry
+    + wykonajRuchLubAtak(identyfikatorJednostki: String, wspolrzednaQ: int, wspolrzednaR: int): void
+    + zalozOsade(identyfikatorOsadnika: String, nazwaOsady: String): void
+    + rozbudujOsade(nazwaOsady: String): void
+    + zbudujBudynek(nazwaOsady: String, nazwaBudynku: String): void
+    + rekrutujJednostke(nazwaOsady: String, typJednostki: TypJednostki): void
+    + rozpocznijBadanie(kodTechnologii: String): void
+    + uleczJednostke(identyfikatorJednostki: String): void
+    + zakonczTure(): void
+    + zapiszStanGry(): void
+    + wczytajStanGry(): void
+    + przetworzKomende(linia: String): boolean
+  }
+
+  class MenuKonsolowe {
+    - KontrolerGry kontroler
+    + uruchom(): void
+  }
+
+  note bottom of KontrolerGry
+    Kontroler przechwytuje wyjątki domenowe z modelu
+    (NiedozwolonyRuchException) i persystencji
+    (BladPersystencjiException), wyświetlając je przez WidokGry.
+  end note
+
+  WidokGry --|> Obserwator
+  WidokKonsolowy ..|> WidokGry
+  WidokKonsolowy --> SilnikGry
+
+  MenuKonsolowe --> KontrolerGry
+  KontrolerGry --> SilnikGry
+  KontrolerGry --> WidokGry
+  KontrolerGry --> RepozytoriumStanuGry
+  KontrolerGry --> StrategiaAI
+  KontrolerGry --> WatekTuryAI
+
+  Main ..> SilnikGry : tworzy
+  Main ..> WidokKonsolowy : tworzy
+  Main ..> KontrolerGry : tworzy
+  Main ..> MenuKonsolowe : uruchamia
+}
+@enduml
