@@ -1,16 +1,16 @@
 # Pomysły na dalszy rozwój projektu (Gra Strategiczna 4X)
 
-Lista ulepszeń do wdrożenia w kolejnych krokach (obecna wersja konsolowa jest już kompletna i w pełni działa — 53/53 testów JUnit, UML zsynchronizowany z kodem).
+Lista ulepszeń do wdrożenia w kolejnych krokach (obecna wersja konsolowa jest już kompletna i w pełni działa — 56/56 testów JUnit, UML zsynchronizowany z kodem).
 
 ## Uwagi od prowadzącego (priorytet)
 
-- [ ] **Wyniesienie drzewka technologii do pliku konfiguracyjnego JSON** (łatwe aktualizacje i dodawanie nowych technologii bez rekompilacji kodu):
-  - plik konfiguracyjny `src/main/resources/konfiguracja/technologie.json` (plus opcjonalna obsługa zewnętrznego pliku `Path` obok aplikacji),
+- [x] **Wyniesienie drzewka technologii do pliku konfiguracyjnego JSON** (łatwe aktualizacje i dodawanie nowych technologii bez rekompilacji kodu):
+  - plik konfiguracyjny `src/main/resources/technologie.json` (plus obsługa opcjonalnego zewnętrznego pliku `technologie.json` obok gry),
   - zapisanie w JSON zarówno metadanych (`kod`, `nazwa`, `kosztNauki`, `wymaganeKody`, `opisEfektu`), jak i efektów liczbowych (`bonusAtaku`, `bonusObrony`, `bonusyPrzychodu`),
-  - `DefinicjaTechnologii` + konstruktor `DrzewkoTechnologii(List<DefinicjaTechnologii>)` i metody liczące bonusy w `gra.model` (nadal zero importów Gsona w modelu!),
-  - loader np. `KonfiguracjaTechnologiiJson` w `gra.persystencja` z walidacją (brak duplikatów, istniejące `wymaganeKody`, obsługa `BladPersystencjiException`),
+  - publiczny `record DefinicjaTechnologii` + konstruktor `DrzewkoTechnologii(List<DefinicjaTechnologii>)` i metody liczące bonusy w `gra.model` (nadal zero importów Gsona w modelu!),
+  - loader `KonfiguracjaTechnologiiJson` w `gra.persystencja` z walidacją (brak duplikatów, istniejące `wymaganeKody`, obsługa `BladPersystencjiException`),
   - wstrzykiwanie wczytanego `DrzewkoTechnologii` w `Main` do `SilnikGry` oraz `StanGryZapisJson`,
-  - testy jednostkowe wczytywania domyślnej i własnej konfiguracji (w tym z dodatkową, nową technologią) oraz błędnego pliku JSON.
+  - testy jednostkowe w `KonfiguracjaTechnologiiJsonTest` (domyślna konfiguracja, własny JSON z nową technologią w silniku i zapisie, błędny plik JSON).
 - [x] **Rozdzielenie dużego diagramu klas (`03-diagram-klas.puml`) na kilka mniejszych, czytelniejszych plików** (`03-diagram-klas-architektura.puml`, `03a-diagram-klas-model-mapa-i-jednostki.puml`, `03b-diagram-klas-model-silnik-i-rozwoj.puml`, `03c-diagram-klas-persystencja.puml`, `03d-diagram-klas-widok-i-kontroler.puml`).
 
 ## Małe ulepszenia rozgrywki (ok. 3–10 min każde)
@@ -24,8 +24,8 @@ Lista ulepszeń do wdrożenia w kolejnych krokach (obecna wersja konsolowa jest 
 - [x] **Mądrzejsze AI — leczenie jednostek i budowa budynków** (`ProstaStrategiaAI`):
   - leczenie rannych jednostek AI za `10 Żywności` (gdy `HP <= maxHP - 20`),
   - stawianie pseudolosowych budynków w osadzie AI, gdy ma nadmiar Produkcji i Złota.
-- [ ] **Menu startowe przy uruchomieniu gry** (`Main` / `MenuKonsolowe`):
-  - gdy `zapis_gry.json` istnieje na dysku, wybór na starcie: `[1] Nowa gra` / `[2] Kontynuuj zapisaną grę`.
+- [x] **Menu startowe przy uruchomieniu gry** (`Main`):
+  - gdy `zapis_gry.json` istnieje na dysku, wybór na starcie: `[1] Nowa gra` / `[2] Kontynuuj zapisaną grę` (z bezpiecznym fallbackiem do nowej gry przy błędzie wczytania).
 - [x] **Losowa mapa w każdej nowej partii** (`MapaHeksagonalna` / `Main`):
   - przeniesiono generator losowej mapy do `MapaHeksagonalna.utworzMapeLosowa(promien, ziarnoMapy, polaStartowe)` (SRP),
   - zachowano `Main.utworzGreStartowa()` ze stałym ziarnem `2026L` (pod deterministyczne testy),

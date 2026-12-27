@@ -1,6 +1,7 @@
 package gra.model;
 
 
+import javax.management.DescriptorRead;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -30,6 +31,16 @@ public class SilnikGry implements Obserwowany {
     }
 
     public SilnikGry(MapaHeksagonalna mapa, List<Gracz> gracze, int numerTury, int indeksAktywnegoGracza) {
+        this(mapa, gracze, numerTury, indeksAktywnegoGracza, new DrzewkoTechnologii());
+    } //zostawiam pod testy, po wyniesieniu do jsona technologii
+
+    public SilnikGry(
+            MapaHeksagonalna mapa,
+            List<Gracz> gracze,
+            int numerTury,
+            int indeksAktywnegoGracza,
+            DrzewkoTechnologii drzewkoTechnologii
+    ) {
         if (mapa == null) {
             throw new IllegalArgumentException("Mapa nie moze byc pusta.");
         }
@@ -47,7 +58,7 @@ public class SilnikGry implements Obserwowany {
         this.numerTury = numerTury;
         this.indeksAktywnegoGracza = indeksAktywnegoGracza;
         this.kalkulatorWalki = new KalkulatorWalki();
-        this.drzewkoTechnologii = new DrzewkoTechnologii();
+        this.drzewkoTechnologii = (drzewkoTechnologii != null ? drzewkoTechnologii : new DrzewkoTechnologii());
         this.licznikJednostek = policzIstniejaceJednostki() + 1;
     }
 
@@ -134,8 +145,8 @@ public class SilnikGry implements Obserwowany {
             }
 
             Gracz obroncaGracz = znajdzWlascicielaJednostki(jednostkaNaCelu);
-            int bonusAtaku = aktywnyGracz.czyZbadanoTechnologie(DrzewkoTechnologii.KOD_KOWALSTWO) ? 3 : 0;
-            int bonusObrony = (obroncaGracz != null && obroncaGracz.czyZbadanoTechnologie(DrzewkoTechnologii.KOD_FORTYFIKACJE)) ? 2 : 0;
+            int bonusAtaku =  drzewkoTechnologii.obliczBonusAtaku(aktywnyGracz);
+            int bonusObrony = drzewkoTechnologii.obliczBonusObrony(obroncaGracz);
 
             int obrazenia = kalkulatorWalki.obliczObrazenia(
                     aktywnaJednostka,
@@ -393,14 +404,8 @@ public class SilnikGry implements Obserwowany {
 
     private Map<TypZasobu, Integer> obliczPrzychodOsadyZTechnologiami(Gracz gracz, Osada osada) {
         Map<TypZasobu, Integer> przychod = new EnumMap<>(osada.obliczPrzychod());
-        if (gracz.czyZbadanoTechnologie(DrzewkoTechnologii.KOD_ROLNICTWO)) {
-            przychod.merge(TypZasobu.ZYWNOSC, 2, Integer::sum);
-        }
-        if (gracz.czyZbadanoTechnologie(DrzewkoTechnologii.KOD_GORNICTWO)) {
-            przychod.merge(TypZasobu.PRODUKCJA, 2, Integer::sum);
-        }
-        if (gracz.czyZbadanoTechnologie(DrzewkoTechnologii.KOD_AKADEMIA)) {
-            przychod.merge(TypZasobu.NAUKA, 3, Integer::sum);
+        for (Map.Entry<TypZasobu, Integer> wpis : drzewkoTechnologii.obliczBonusyPrzychodu(gracz).entrySet()) {
+            przychod.merge(wpis.getKey(), wpis.getValue(), Integer::sum);
         }
         return przychod;
     }

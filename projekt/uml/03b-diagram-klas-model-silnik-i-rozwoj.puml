@@ -168,12 +168,26 @@ package "gra.model" {
     + czySpelniaWymagania(zbadaneTechnologie: Set<Technologia>): boolean
   }
 
+  class DefinicjaTechnologii <<record>> {
+    - String kod
+    - String nazwa
+    - int kosztNauki
+    - Set<String> wymaganeKody
+    - String opisEfektu
+    - int bonusAtaku
+    - int bonusObrony
+    - Map<TypZasobu, Integer> bonusyPrzychodu
+  }
+
   class DrzewkoTechnologii {
     + utworzTechnologie(kod: String): Technologia
     + pobierzWszystkieTechnologie(): List<Technologia>
     + pobierzDostepneDoBadania(gracz: Gracz): List<Technologia>
     + czyZbadanoWszystkie(gracz: Gracz): boolean
     + pobierzOpisEfektu(kod: String): String
+    + obliczBonusAtaku(gracz: Gracz): int
+    + obliczBonusObrony(gracz: Gracz): int
+    + obliczBonusyPrzychodu(gracz: Gracz): Map<TypZasobu, Integer>
     + getLiczbaTechnologii(): int
   }
 
@@ -200,6 +214,7 @@ package "gra.model" {
   StrategiaAI ..> SilnikGry
   StrategiaAI ..> Gracz
 
+  DrzewkoTechnologii "1" *-- "1..*" DefinicjaTechnologii
   DrzewkoTechnologii ..> Technologia : tworzy
   Gracz "1" o-- "0..*" Osada
   Gracz "1" o-- "0..*" Jednostka

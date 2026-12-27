@@ -20,6 +20,7 @@ package "gra.widok  [View + Controller]" {
 package "gra.persystencja  [I/O + DTO]" {
   interface RepozytoriumStanuGry
   class StanGryZapisJson
+  class KonfiguracjaTechnologiiJson
 }
 
 package "gra.model  [Model - logika 4X]" {
@@ -38,6 +39,7 @@ end note
 
 Main ..> KontrolerGry : tworzy i uruchamia
 Main ..> MenuKonsolowe : uruchamia
+Main ..> KonfiguracjaTechnologiiJson : wczytuje technologie.json
 
 MenuKonsolowe --> KontrolerGry
 WidokGry --|> Obserwator

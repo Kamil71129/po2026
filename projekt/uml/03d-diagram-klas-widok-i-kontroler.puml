@@ -9,20 +9,25 @@ interface Obserwator <<gra.model>> #F3F4F6 {
   + aktualizuj(): void
 }
 class SilnikGry <<gra.model>> #F3F4F6
+class DrzewkoTechnologii <<gra.model>> #F3F4F6
 interface StrategiaAI <<gra.model>> #F3F4F6
 class WatekTuryAI <<gra.model>> #F3F4F6
 interface RepozytoriumStanuGry <<gra.persystencja>> #F3F4F6
+class KonfiguracjaTechnologiiJson <<gra.persystencja>> #F3F4F6
 
 hide SilnikGry members
+hide DrzewkoTechnologii members
 hide StrategiaAI members
 hide WatekTuryAI members
 hide RepozytoriumStanuGry members
+hide KonfiguracjaTechnologiiJson members
 
 package "gra" {
   class Main {
     + {static} main(args: String[]): void
     + {static} utworzGreStartowa(): SilnikGry
     + {static} utworzGreStartowa(ziarnoMapy: long): SilnikGry
+    + {static} utworzGreStartowa(ziarnoMapy: long, drzewkoTechnologii: DrzewkoTechnologii): SilnikGry
   }
 }
 
@@ -93,6 +98,7 @@ package "gra.widok" {
   KontrolerGry --> StrategiaAI
   KontrolerGry --> WatekTuryAI
 
+  Main ..> KonfiguracjaTechnologiiJson : wczytuje technologie.json
   Main ..> SilnikGry : tworzy
   Main ..> WidokKonsolowy : tworzy
   Main ..> KontrolerGry : tworzy

@@ -6,7 +6,11 @@ skinparam nodesep 35
 skinparam ranksep 45
 
 class SilnikGry <<gra.model>> #F3F4F6
+class DrzewkoTechnologii <<gra.model>> #F3F4F6
+class DefinicjaTechnologii <<gra.model>> #F3F4F6
 hide SilnikGry members
+hide DrzewkoTechnologii members
+hide DefinicjaTechnologii members
 
 package "gra.persystencja" {
 
@@ -17,9 +21,17 @@ package "gra.persystencja" {
 
   class StanGryZapisJson {
     - Path sciezkaPliku
+    - DrzewkoTechnologii drzewkoTechnologii
     + getSciezkaPliku(): Path
     + zapisz(silnikGry: SilnikGry): void
     + wczytaj(): SilnikGry
+  }
+
+  class KonfiguracjaTechnologiiJson {
+    + {static} DOMYSLNY_ZASOB: String
+    + wczytajDomyslne(): DrzewkoTechnologii
+    + wczytajZPliku(sciezkaPliku: Path): DrzewkoTechnologii
+    + wczytajZPlikuLubDomyslne(zewnetrznyPlik: Path): DrzewkoTechnologii
   }
 
   class BladPersystencjiException {
@@ -107,9 +119,14 @@ package "gra.persystencja" {
   end note
 
   StanGryZapisJson ..|> RepozytoriumStanuGry
+  StanGryZapisJson --> DrzewkoTechnologii
   StanGryZapisJson ..> SilnikGry : konwertuje
   StanGryZapisJson ..> StanGryDane : zapisuje i odczytuje
   StanGryZapisJson ..> BladPersystencjiException : rzuca
+
+  KonfiguracjaTechnologiiJson ..> DrzewkoTechnologii : tworzy z JSON
+  KonfiguracjaTechnologiiJson ..> DefinicjaTechnologii : tworzy
+  KonfiguracjaTechnologiiJson ..> BladPersystencjiException : rzuca
 
   StanGryDane "1" *-- "*" HeksDane
   StanGryDane "1" *-- "*" GraczDane
