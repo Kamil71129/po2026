@@ -1,6 +1,6 @@
 # Pomysły na dalszy rozwój projektu (Gra Strategiczna 4X)
 
-Lista ulepszeń do wdrożenia w kolejnych krokach (obecna wersja konsolowa jest już kompletna i w pełni działa — 52/52 testów JUnit, UML zsynchronizowany z kodem).
+Lista ulepszeń do wdrożenia w kolejnych krokach (obecna wersja konsolowa jest już kompletna i w pełni działa — 53/53 testów JUnit, UML zsynchronizowany z kodem).
 
 ## Uwagi od prowadzącego (priorytet)
 
@@ -15,7 +15,7 @@ Lista ulepszeń do wdrożenia w kolejnych krokach (obecna wersja konsolowa jest 
 
 ## Małe ulepszenia rozgrywki (ok. 3–10 min każde)
 
-- [x] **Tematyczne bonusy dla budynków** (`Osada.obliczPrzychod()` + opisy w `MenuKonsolowe`):
+  - [x] **Tematyczne bonusy dla budynków** (`Osada.obliczPrzychod()` + opisy w `MenuKonsolowe`):
   - `Spichlerz` → `+4 Żywności/turę`
   - `Biblioteka` → `+3 Nauki/turę`
   - `Koszary` → `+4 Produkcji/turę`
@@ -26,9 +26,10 @@ Lista ulepszeń do wdrożenia w kolejnych krokach (obecna wersja konsolowa jest 
   - stawianie pseudolosowych budynków w osadzie AI, gdy ma nadmiar Produkcji i Złota.
 - [ ] **Menu startowe przy uruchomieniu gry** (`Main` / `MenuKonsolowe`):
   - gdy `zapis_gry.json` istnieje na dysku, wybór na starcie: `[1] Nowa gra` / `[2] Kontynuuj zapisaną grę`.
-- [ ] **Losowa mapa w każdej nowej partii** (`Main`):
-  - zachować `utworzGreStartowa()` ze stałym ziarnem `2026L` (pod deterministyczne testy),
-  - dodać przeciążenie z losowym ziarnem (`System.currentTimeMillis()`) dla rozgrywki z `main()`.
+- [x] **Losowa mapa w każdej nowej partii** (`MapaHeksagonalna` / `Main`):
+  - przeniesiono generator losowej mapy do `MapaHeksagonalna.utworzMapeLosowa(promien, ziarnoMapy, polaStartowe)` (SRP),
+  - zachowano `Main.utworzGreStartowa()` ze stałym ziarnem `2026L` (pod deterministyczne testy),
+  - dodano przeciążenie `Main.utworzGreStartowa(long ziarnoMapy)` wywoływane z `System.currentTimeMillis()` w `main()`.
 - [ ] **Wiele slotów zapisu (opcjonalnie)** (`StanGryZapisJson` / `MenuKonsolowe`):
   - zapisywanie w katalogu `zapisy/` (już dodanym do `.gitignore`), np. `zapisy/autosave.json` + własne nazwy zapisów.
 

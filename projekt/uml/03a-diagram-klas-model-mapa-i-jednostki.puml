@@ -42,6 +42,7 @@ package "gra.model" {
     class MapaHeksagonalna {
       - Map<String, Heks> heksy
       + {static} utworzMapeOkragla(promien: int, domyslnyTeren: TypTerenu): MapaHeksagonalna
+      + {static} utworzMapeLosowa(promien: int, ziarnoMapy: long, polaStartowe: Set<String>): MapaHeksagonalna
       + dodajHeks(heks: Heks): void
       + getHeksy(): Map<String, Heks>
       + pobierzHeks(wspolrzednaQ: int, wspolrzednaR: int): Heks

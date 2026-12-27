@@ -3,7 +3,7 @@ package gra.model;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import java.util.List;
-import java.util.Map;
+import java.util.Set;
 
 public class MapaHeksagonalnaTest {
 
@@ -81,5 +81,29 @@ public class MapaHeksagonalnaTest {
         FabrykaJednostek.utworzJednostke(TypJednostki.WOJOWNIK, "W-1", las);
         assertEquals(Integer.MAX_VALUE, mapa.obliczKosztSciezki(start, las, false));
         assertEquals(2, mapa.obliczKosztSciezki(start, las, true));
+    }
+
+    @Test
+    public void utworzenieLosowejMapyJestDeterministyczneDlaZiarnaIChroniPolaStartowe() {
+        Set<String> chronione = Set.of("-2,0", "2,0", "0,0");
+        MapaHeksagonalna mapaA1 = MapaHeksagonalna.utworzMapeLosowa(3, 111L, chronione);
+        MapaHeksagonalna mapaA2 = MapaHeksagonalna.utworzMapeLosowa(3, 111L, chronione);
+        MapaHeksagonalna mapaB = MapaHeksagonalna.utworzMapeLosowa(3, 222L, chronione);
+
+        assertEquals(37, mapaA1.getHeksy().size());
+        boolean znalezionoRoznice = false;
+        for (Heks heksA1 : mapaA1.getHeksy().values()) {
+            int wspolrzednaQ = heksA1.getWspolrzednaQ();
+            int wspolrzednaR = heksA1.getWspolrzednaR();
+            assertEquals(heksA1.getTeren(), mapaA2.pobierzHeks(wspolrzednaQ, wspolrzednaR).getTeren());
+            if (heksA1.getTeren() != mapaB.pobierzHeks(wspolrzednaQ, wspolrzednaR).getTeren()) {
+                znalezionoRoznice = true;
+            }
+        }
+
+        assertTrue(znalezionoRoznice);
+        assertEquals(TypTerenu.ROWNINA, mapaB.pobierzHeks(-2, 0).getTeren());
+        assertEquals(TypTerenu.ROWNINA, mapaB.pobierzHeks(2, 0).getTeren());
+        assertEquals(TypTerenu.ROWNINA, mapaB.pobierzHeks(0, 0).getTeren());
     }
 }

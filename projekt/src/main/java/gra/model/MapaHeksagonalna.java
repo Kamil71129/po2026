@@ -22,6 +22,37 @@ public class MapaHeksagonalna {
         return mapa;
     }
 
+    public static MapaHeksagonalna utworzMapeLosowa(int promien, long ziarnoMapy, Set<String> polaStartowe) {
+        MapaHeksagonalna mapa = new MapaHeksagonalna();
+        Random losowy = new Random(ziarnoMapy);
+        Set<String> chronionePola = (polaStartowe != null) ? polaStartowe : Set.of();
+
+        for (int wspolrzednaQ = -promien; wspolrzednaQ <= promien; wspolrzednaQ++) {
+            int minimalneR = Math.max(-promien, -wspolrzednaQ - promien);
+            int maksymalneR = Math.min(promien, -wspolrzednaQ + promien);
+            for (int wspolrzednaR = minimalneR; wspolrzednaR <= maksymalneR; wspolrzednaR++) {
+                TypTerenu teren;
+                String klucz = Heks.utworzKlucz(wspolrzednaQ, wspolrzednaR);
+                if (chronionePola.contains(klucz)) {
+                    teren = TypTerenu.ROWNINA;
+                } else {
+                    int los = losowy.nextInt(100);
+                    if (los < 45) {
+                        teren = TypTerenu.ROWNINA;
+                    } else if (los < 75) {
+                        teren = TypTerenu.LAS;
+                    } else if (los < 90) {
+                        teren = TypTerenu.GORY;
+                    } else {
+                        teren = TypTerenu.WODA;
+                    }
+                }
+                mapa.dodajHeks(new Heks(wspolrzednaQ, wspolrzednaR, teren));
+            }
+        }
+        return mapa;
+    }
+
     public void dodajHeks(Heks heks) {
         String klucz = Heks.utworzKlucz(heks.getWspolrzednaQ(), heks.getWspolrzednaR());
         heksy.put(klucz, heks);

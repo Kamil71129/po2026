@@ -22,6 +22,7 @@ package "gra" {
   class Main {
     + {static} main(args: String[]): void
     + {static} utworzGreStartowa(): SilnikGry
+    + {static} utworzGreStartowa(ziarnoMapy: long): SilnikGry
   }
 }
 
