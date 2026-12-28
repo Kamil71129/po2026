@@ -42,4 +42,19 @@ public class OsadaTest {
     public void pustaNazwa() {
         new Osada(" ", new Heks(0, 0, TypTerenu.ROWNINA));
     }
+
+    @Test
+    public void tematyczneBonusyBudynkow() {
+        Osada osada = new Osada("Stolica", new Heks(0, 0, TypTerenu.ROWNINA));
+        osada.dodajBudynek("Spichlerz");
+        osada.dodajBudynek("Biblioteka");
+        osada.dodajBudynek("Koszary");
+        osada.dodajBudynek("Targowisko");
+
+        Map<TypZasobu, Integer> przychod = osada.obliczPrzychod();
+        assertEquals(Integer.valueOf(10), przychod.get(TypZasobu.ZYWNOSC));   // 6 + 4
+        assertEquals(Integer.valueOf(9), przychod.get(TypZasobu.PRODUKCJA));  // 5 + 4
+        assertEquals(Integer.valueOf(6), przychod.get(TypZasobu.NAUKA));      // 3 + 3
+        assertEquals(Integer.valueOf(7), przychod.get(TypZasobu.ZLOTO));      // 3 + 4
+    }
 }

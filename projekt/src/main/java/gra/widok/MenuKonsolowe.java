@@ -18,6 +18,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
+import java.util.Locale;
 
 public class MenuKonsolowe {
     private static final List<String> DOMYSLNE_BUDYNKI = List.of("Spichlerz", "Biblioteka", "Koszary", "Targowisko");
@@ -215,7 +216,7 @@ public class MenuKonsolowe {
         for (int i = 0; i < DOMYSLNE_BUDYNKI.size(); i++) {
             String nazwa = DOMYSLNE_BUDYNKI.get(i);
             String status = osada.getBudynki().contains(nazwa) ? " [juz istnieje]" : "";
-            wyjscie.printf("  [%d] %s%s%n", i + 1, nazwa, status);
+            wyjscie.printf("  [%d] %-12s (%s)%s%n", i + 1, nazwa, opisEfektuBudynku(nazwa), status);
         }
         wyjscie.println("  [0] Powrot");
 
@@ -440,5 +441,15 @@ public class MenuKonsolowe {
         if (wybor > 0) {
             kontroler.uleczJednostke(ranne.get(wybor - 1).getIdentyfikator());
         }
+    }
+
+    private String opisEfektuBudynku(String nazwaBudynku) {
+        return switch (nazwaBudynku.trim().toLowerCase(Locale.ROOT)) {
+            case "spichlerz" -> "+4 Zywnosci/ture";
+            case "biblioteka" -> "+3 Nauki/ture";
+            case "koszary" -> "+4 Produkcji/ture";
+            case "targowisko" -> "+4 Zlota/ture";
+            default -> "+2 Produkcji, +1 Nauki/ture";
+        };
     }
 }

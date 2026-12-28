@@ -37,13 +37,19 @@ import java.util.Set;
 public class StanGryZapisJson implements RepozytoriumStanuGry {
     private final Path sciezkaPliku;
     private final Gson gson;
+    private final DrzewkoTechnologii drzewkoTechnologii;
 
     public StanGryZapisJson(Path sciezkaPliku) {
+        this(sciezkaPliku, new DrzewkoTechnologii());
+    }
+
+    public StanGryZapisJson(Path sciezkaPliku, DrzewkoTechnologii drzewkoTechnologii) {
         if (sciezkaPliku == null) {
             throw new IllegalArgumentException("Sciezka pliku zapisu nie moze byc pusta.");
         }
         this.sciezkaPliku = sciezkaPliku;
         this.gson = new GsonBuilder().setPrettyPrinting().create();
+        this.drzewkoTechnologii = (drzewkoTechnologii != null) ? drzewkoTechnologii : new DrzewkoTechnologii();
     }
 
     public Path getSciezkaPliku() {
@@ -182,7 +188,7 @@ public class StanGryZapisJson implements RepozytoriumStanuGry {
             mapa.dodajHeks(heks);
         }
 
-        DrzewkoTechnologii drzewko = new DrzewkoTechnologii();
+        DrzewkoTechnologii drzewko = this.drzewkoTechnologii;
         List<Gracz> gracze = new ArrayList<>();
         Map<String, Gracz> graczePoNazwie = new HashMap<>();
 
@@ -243,7 +249,7 @@ public class StanGryZapisJson implements RepozytoriumStanuGry {
             wlasciciel.dodajJednostke(jednostka);
         }
 
-        return new SilnikGry(mapa, gracze, dane.getNumerTury(), dane.getIndeksAktywnegoGracza());
+        return new SilnikGry(mapa, gracze, dane.getNumerTury(), dane.getIndeksAktywnegoGracza(), this.drzewkoTechnologii);
     }
 
     private TypJednostki okreslTypJednostki(Jednostka jednostka) {

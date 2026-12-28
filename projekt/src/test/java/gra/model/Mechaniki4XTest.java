@@ -202,4 +202,30 @@ public class Mechaniki4XTest {
         assertEquals(100, wojownik.getPunktyZycia()); // max 100, mimo +30
         assertEquals(Integer.valueOf(5), gracz1.getZasoby().get(TypZasobu.ZYWNOSC));
     }
+    @Test
+    public void aiLeczyRannaJednostkeIBudujeBudynek() {
+        MapaHeksagonalna mapa = MapaHeksagonalna.utworzMapeOkragla(2, TypTerenu.ROWNINA);
+        Gracz gracz = new Gracz("Gracz", false);
+        Gracz ai = new Gracz("Komputer", true);
+
+        gracz.dodajOsade(new Osada("GraczStolica", mapa.pobierzHeks(-2, 0)));
+        Osada osadaAI = new Osada("AIStolica", mapa.pobierzHeks(1, 0));
+        ai.dodajOsade(osadaAI);
+
+        Jednostka rannyWojownik = FabrykaJednostek.utworzJednostke(TypJednostki.WOJOWNIK, "AI-WOJ", mapa.pobierzHeks(0, 0));
+        rannyWojownik.otrzymajObrazenia(40);
+        ai.dodajJednostke(rannyWojownik);
+
+        // 10 Zywnosci na leczenie + 12 Produkcji i 8 Zlota na budynek (za malo na rekrutacje 15/10 i rozbudowe 12/15)
+        ai.dodajZasoby(Map.of(TypZasobu.ZYWNOSC, 10, TypZasobu.PRODUKCJA, 12, TypZasobu.ZLOTO, 8));
+
+        SilnikGry silnik = new SilnikGry(mapa, List.of(gracz, ai));
+        silnik.zakonczTure();
+        silnik.wykonajZsynchronizowanaAkcjeAI(new ProstaStrategiaAI());
+
+        assertEquals(90, rannyWojownik.getPunktyZycia());
+        assertEquals(1, osadaAI.getBudynki().size());
+        assertTrue(List.of("Biblioteka", "Koszary", "Spichlerz", "Targowisko").contains(osadaAI.getBudynki().get(0)));
+        assertEquals(gracz, silnik.getAktywnyGracz());
+    }
 }

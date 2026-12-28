@@ -1,49 +1,102 @@
 package gra;
 
-import gra.model.FabrykaJednostek;
-import gra.model.Gracz;
-import gra.model.Heks;
-import gra.model.Jednostka;
-import gra.model.MapaHeksagonalna;
-import gra.model.Osada;
-import gra.model.ProstaStrategiaAI;
-import gra.model.SilnikGry;
-import gra.model.TypJednostki;
-import gra.model.TypTerenu;
-import gra.model.TypZasobu;
-import gra.model.WatekTuryAI;
+import gra.model.*;
 import gra.persystencja.RepozytoriumStanuGry;
 import gra.persystencja.StanGryZapisJson;
+import gra.persystencja.BladPersystencjiException;
 import gra.widok.KontrolerGry;
 import gra.widok.MenuKonsolowe;
 import gra.widok.WidokGry;
 import gra.widok.WidokKonsolowy;
+import gra.persystencja.KonfiguracjaTechnologiiJson;
 
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 import java.util.Scanner;
 import java.util.Set;
+import java.nio.file.Files;
 
 public class Main {
     private static final Path DOMYSLNY_PLIK_ZAPISU = Path.of("zapis_gry.json");
+    private static final Path ZEWNETRZNY_PLIK_TECHNOLOGII = Path.of("technologie.json");
+    private static final long DOMYSLNE_ZIARNO_MAPY = 2026L;
+    private static final Set<String> POLA_STARTOWE = Set.of("-2,0", "-1,0", "-2,1", "2,0", "1,0", "0,0");
+
 
     public static void main(String[] args) {
-        SilnikGry silnik = utworzGreStartowa();
-        WidokGry widok = new WidokKonsolowy(silnik);
-        RepozytoriumStanuGry repozytorium = new StanGryZapisJson(DOMYSLNY_PLIK_ZAPISU);
-        WatekTuryAI watekAI = new WatekTuryAI(silnik, new ProstaStrategiaAI());
-        KontrolerGry kontroler = new KontrolerGry(silnik, widok, repozytorium, watekAI);
+        DrzewkoTechnologii drzewkoTechnologii = wczytajKonfiguracjeTechnologii();
+        RepozytoriumStanuGry repozytorium = new StanGryZapisJson(DOMYSLNY_PLIK_ZAPISU, drzewkoTechnologii);
 
         try (Scanner scanner = new Scanner(System.in)) {
+            SilnikGry silnik = wybierzLubWczytajGre(repozytorium, scanner, drzewkoTechnologii);
+            WidokGry widok = new WidokKonsolowy(silnik);
+            WatekTuryAI watekAI = new WatekTuryAI(silnik, new ProstaStrategiaAI());
+            KontrolerGry kontroler = new KontrolerGry(silnik, widok, repozytorium, watekAI);
+
             MenuKonsolowe menu = new MenuKonsolowe(kontroler, scanner, System.out);
             menu.uruchom();
         }
     }
 
+    private static DrzewkoTechnologii wczytajKonfiguracjeTechnologii() {
+        try {
+            return new KonfiguracjaTechnologiiJson().wczytajZPlikuLubDomyslne(ZEWNETRZNY_PLIK_TECHNOLOGII);
+        } catch (BladPersystencjiException blad) {
+            System.out.println("[BLAD] Nie udalo sie wczytac konfiguracji technologii: " + blad.getMessage());
+            System.out.println("Uzywam domyslnego drzewka technologii...");
+            return new DrzewkoTechnologii();
+        }
+    }
+
+    private static SilnikGry wybierzLubWczytajGre(
+            RepozytoriumStanuGry repozytorium,
+            Scanner scanner,
+            DrzewkoTechnologii drzewkoTechnologii
+            ) {
+        if (!Files.exists(DOMYSLNY_PLIK_ZAPISU)) {
+            return utworzGreStartowa(System.currentTimeMillis(), drzewkoTechnologii);
+        }
+
+        System.out.println("Znaleziono zapisana gre (" + DOMYSLNY_PLIK_ZAPISU + "):");
+        System.out.println("    [1] Nowa gra");
+        System.out.println("    [2] Kontynuuj zapisana gre");
+
+        while (true) {
+            System.out.print("Wybor> ");
+            if(!scanner.hasNextLine()) {
+                return utworzGreStartowa(System.currentTimeMillis(), drzewkoTechnologii);
+            }
+            String wybor = scanner.nextLine().trim();
+            if ("1".equals(wybor)) {
+                return utworzGreStartowa(System.currentTimeMillis(), drzewkoTechnologii);
+            }
+            if ("2".equals(wybor)) {
+                try {
+                    SilnikGry wczytany = repozytorium.wczytaj();
+                    System.out.println("Wczytano zapis gry.");
+                    return wczytany;
+                }
+                catch (BladPersystencjiException blad) {
+                    System.out.println("[Blad] Nie udalo sie wczytac zapisu: " + blad.getMessage());
+                    System.out.println("Uruchamiam nowa gre...");
+                    return utworzGreStartowa(System.currentTimeMillis(), drzewkoTechnologii);
+                }
+            }
+            System.out.println("Wybierz 1 lub 2.");
+        }
+    }
+
     public static SilnikGry utworzGreStartowa() {
-        MapaHeksagonalna mapa = utworzZroznicowanaMape(3);
+        return utworzGreStartowa(DOMYSLNE_ZIARNO_MAPY);
+    }
+
+    public static SilnikGry utworzGreStartowa(long ziarnoMapy) {
+        return utworzGreStartowa(ziarnoMapy, new DrzewkoTechnologii());
+    }
+
+    public static SilnikGry utworzGreStartowa(long ziarnoMapy, DrzewkoTechnologii drzewkoTechnologii) {
+        MapaHeksagonalna mapa = MapaHeksagonalna.utworzMapeLosowa(3, ziarnoMapy, POLA_STARTOWE);
 
         Gracz graczLudzki = new Gracz("Imperium Polnocy", false);
         Gracz graczAI = new Gracz("Klan Wschodu", true);
@@ -80,37 +133,6 @@ public class Main {
         mapa.odkryjOkolice(bazaGracza, 2);
         mapa.odkryjOkolice(zwiadowcaGracza.getPozycja(), 2);
 
-        return new SilnikGry(mapa, List.of(graczLudzki, graczAI));
-    }
-
-    private static MapaHeksagonalna utworzZroznicowanaMape(int promien) {
-        MapaHeksagonalna mapa = new MapaHeksagonalna();
-        Random losowy = new Random(2026L);
-        Set<String> polaStartowe = Set.of("-2,0", "-1,0", "-2,1", "2,0", "1,0", "0,0");
-
-        for (int q = -promien; q <= promien; q++) {
-            int minR = Math.max(-promien, -q - promien);
-            int maxR = Math.min(promien, -q + promien);
-            for (int r = minR; r <= maxR; r++) {
-                TypTerenu teren;
-                String klucz = Heks.utworzKlucz(q, r);
-                if (polaStartowe.contains(klucz)) {
-                    teren = TypTerenu.ROWNINA;
-                } else {
-                    int los = losowy.nextInt(100);
-                    if (los < 45) {
-                        teren = TypTerenu.ROWNINA;
-                    } else if (los < 75) {
-                        teren = TypTerenu.LAS;
-                    } else if (los < 90) {
-                        teren = TypTerenu.GORY;
-                    } else {
-                        teren = TypTerenu.WODA;
-                    }
-                }
-                mapa.dodajHeks(new Heks(q, r, teren));
-            }
-        }
-        return mapa;
+        return new SilnikGry(mapa, List.of(graczLudzki, graczAI), 1, 0, drzewkoTechnologii);
     }
 }
