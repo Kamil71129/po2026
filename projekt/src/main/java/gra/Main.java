@@ -16,12 +16,12 @@ import java.util.Map;
 import java.util.Scanner;
 import java.util.Set;
 import java.nio.file.Files;
+import java.util.HashSet;
 
 public class Main {
     private static final Path DOMYSLNY_PLIK_ZAPISU = Path.of("zapis_gry.json");
     private static final Path ZEWNETRZNY_PLIK_TECHNOLOGII = Path.of("technologie.json");
     private static final long DOMYSLNE_ZIARNO_MAPY = 2026L;
-    private static final Set<String> POLA_STARTOWE = Set.of("-2,0", "-1,0", "-2,1", "2,0", "1,0", "0,0");
 
 
     public static void main(String[] args) {
@@ -96,7 +96,20 @@ public class Main {
     }
 
     public static SilnikGry utworzGreStartowa(long ziarnoMapy, DrzewkoTechnologii drzewkoTechnologii) {
-        MapaHeksagonalna mapa = MapaHeksagonalna.utworzMapeLosowa(3, ziarnoMapy, POLA_STARTOWE);
+        return utworzGreStartowa(ziarnoMapy, drzewkoTechnologii, 3);
+    }
+
+    public static SilnikGry utworzGreStartowa(long ziarnoMapy, DrzewkoTechnologii drzewkoTechnologii, int promienMapy) {
+        int promien = Math.max(3, promienMapy);
+        int dystansBazy = promien - 1;
+
+        Set<String> polaStartowe = new HashSet<>();
+        for (int q = -dystansBazy; q <= dystansBazy; q++) {
+            polaStartowe.add(Heks.utworzKlucz(q, 0));
+        }
+        polaStartowe.add(Heks.utworzKlucz(-dystansBazy, 1));
+
+        MapaHeksagonalna mapa = MapaHeksagonalna.utworzMapeLosowa(promien, ziarnoMapy, polaStartowe);
 
         Gracz graczLudzki = new Gracz("Imperium Polnocy", false);
         Gracz graczAI = new Gracz("Klan Wschodu", true);
@@ -112,21 +125,21 @@ public class Main {
                 TypZasobu.ZYWNOSC, 12
         ));
 
-        Heks bazaGracza = mapa.pobierzHeks(-2, 0);
-        Heks bazaAI = mapa.pobierzHeks(2, 0);
+        Heks bazaGracza = mapa.pobierzHeks(-dystansBazy, 0);
+        Heks bazaAI = mapa.pobierzHeks(dystansBazy, 0);
 
         graczLudzki.dodajOsade(new Osada("Twierdza", bazaGracza));
         graczAI.dodajOsade(new Osada("Warownia", bazaAI));
 
         Jednostka wojownikGracza = FabrykaJednostek.utworzJednostke(TypJednostki.WOJOWNIK, "WOJ-1", bazaGracza);
-        Jednostka zwiadowcaGracza = FabrykaJednostek.utworzJednostke(TypJednostki.ZWIADOWCA, "ZWI-2", mapa.pobierzHeks(-1, 0));
-        Jednostka osadnikGracza = FabrykaJednostek.utworzJednostke(TypJednostki.OSADNIK, "OSA-3", mapa.pobierzHeks(-2, 1));
+        Jednostka zwiadowcaGracza = FabrykaJednostek.utworzJednostke(TypJednostki.ZWIADOWCA, "ZWI-2", mapa.pobierzHeks(-dystansBazy + 1, 0));
+        Jednostka osadnikGracza = FabrykaJednostek.utworzJednostke(TypJednostki.OSADNIK, "OSA-3", mapa.pobierzHeks(-dystansBazy, 1));
         graczLudzki.dodajJednostke(wojownikGracza);
         graczLudzki.dodajJednostke(zwiadowcaGracza);
         graczLudzki.dodajJednostke(osadnikGracza);
 
         Jednostka wojownikAI = FabrykaJednostek.utworzJednostke(TypJednostki.WOJOWNIK, "WOJ-4", bazaAI);
-        Jednostka zwiadowcaAI = FabrykaJednostek.utworzJednostke(TypJednostki.ZWIADOWCA, "ZWI-5", mapa.pobierzHeks(1, 0));
+        Jednostka zwiadowcaAI = FabrykaJednostek.utworzJednostke(TypJednostki.ZWIADOWCA, "ZWI-5", mapa.pobierzHeks(dystansBazy - 1, 0));
         graczAI.dodajJednostke(wojownikAI);
         graczAI.dodajJednostke(zwiadowcaAI);
 
