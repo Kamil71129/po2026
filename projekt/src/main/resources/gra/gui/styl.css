@@ -1,0 +1,160 @@
+/* =========================================================
+   Gra Strategiczna 4X — arkusz stylow JavaFX
+   ========================================================= */
+
+.root {
+    -fx-font-family: "Segoe UI", "System", sans-serif;
+}
+
+/* --- Przyciski --- */
+.button {
+    -fx-background-color: #ffffff;
+    -fx-text-fill: #0f172a;
+    -fx-border-color: #cbd5e1;
+    -fx-border-width: 1;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-padding: 6 12 6 12;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: 600;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #eff6ff;
+    -fx-border-color: #60a5fa;
+    -fx-text-fill: #1d4ed8;
+}
+
+.button:pressed {
+    -fx-background-color: #dbeafe;
+    -fx-border-color: #2563eb;
+    -fx-translate-y: 1;
+}
+
+.button:disabled {
+    -fx-background-color: #e2e8f0;
+    -fx-text-fill: #64748b;
+    -fx-border-color: #cbd5e1;
+    -fx-opacity: 0.75;
+    -fx-cursor: default;
+}
+
+/* Wyrozniony przycisk glowny (np. Zakoncz ture) */
+.przycisk-glowny {
+    -fx-background-color: #2563eb;
+    -fx-text-fill: #ffffff;
+    -fx-border-color: #1d4ed8;
+    -fx-font-weight: bold;
+}
+
+.przycisk-glowny:hover {
+    -fx-background-color: #1d4ed8;
+    -fx-border-color: #1e40af;
+    -fx-text-fill: #ffffff;
+}
+
+.przycisk-glowny:pressed {
+    -fx-background-color: #1e40af;
+    -fx-border-color: #1e3a8a;
+    -fx-text-fill: #ffffff;
+}
+
+/* --- Panele i naglowki --- */
+.naglowek-sekcji {
+    -fx-font-size: 13.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0f172a;
+}
+
+.podnaglowek-sekcji {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #475569;
+}
+
+.scroll-pane {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+/* --- Lista dziennika zdarzen --- */
+.list-view {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #cbd5e1;
+    -fx-border-width: 1;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-padding: 2;
+}
+
+.list-view .list-cell {
+    -fx-padding: 5 8 5 8;
+    -fx-font-size: 12px;
+    -fx-text-fill: #1e293b;
+    -fx-background-color: transparent;
+}
+
+.list-view .list-cell:odd {
+    -fx-background-color: #f8fafc;
+}
+
+.list-view .list-cell:selected {
+    -fx-background-color: #dbeafe;
+    -fx-text-fill: #1e3a8a;
+}
+
+/* --- Pasek postepu badan --- */
+.progress-bar {
+    -fx-background-radius: 7;
+}
+
+.progress-bar > .track {
+    -fx-background-color: #334155;
+    -fx-background-radius: 7;
+    -fx-background-insets: 0;
+}
+
+.progress-bar > .bar {
+    -fx-background-color: linear-gradient(to right, #3b82f6, #22c55e);
+    -fx-background-radius: 7;
+    -fx-background-insets: 1;
+}
+
+/* --- Karty technologii (okno modalne) --- */
+.karta-tech {
+    -fx-padding: 10 14 10 14;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-border-width: 1.5;
+}
+
+.karta-tech-zbadana {
+    -fx-background-color: #dcfce7;
+    -fx-border-color: #22c55e;
+}
+
+.karta-tech-aktywna {
+    -fx-background-color: #dbeafe;
+    -fx-border-color: #2563eb;
+}
+
+.karta-tech-dostepna {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #64748b;
+}
+
+.karta-tech-dostepna:hover {
+    -fx-background-color: #f8fafc;
+    -fx-border-color: #2563eb;
+}
+
+.karta-tech-zablokowana {
+    -fx-background-color: #f1f5f9;
+    -fx-border-color: #cbd5e1;
+    -fx-opacity: 0.78;
+}
