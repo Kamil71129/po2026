@@ -28,6 +28,7 @@ package "gra" {
     + {static} utworzGreStartowa(): SilnikGry
     + {static} utworzGreStartowa(ziarnoMapy: long): SilnikGry
     + {static} utworzGreStartowa(ziarnoMapy: long, drzewkoTechnologii: DrzewkoTechnologii): SilnikGry
+    + {static} utworzGreStartowa(ziarnoMapy: long, drzewkoTechnologii: DrzewkoTechnologii, promienMapy: int): SilnikGry
   }
 }
 

@@ -15,6 +15,7 @@ import javafx.stage.Stage;
 import javafx.scene.control.ChoiceDialog;
 import java.net.URL;
 import java.util.List;
+import java.util.Optional;
 
 import java.nio.file.Path;
 
@@ -54,6 +55,10 @@ public class GraApp extends Application{
     }
 
     public static int zapytajORozmiarMapy() {
+        return wybierzRozmiarMapy().orElse(5);
+    }
+
+    public static Optional<Integer> wybierzRozmiarMapy() {
         String mala = "Mala (37 pol)";
         String srednia = "Srednia (61 pol)";
         String duza = "Duza (91 pol)";
@@ -63,14 +68,17 @@ public class GraApp extends Application{
         dialog.setHeaderText("Wybierz rozmiar mapy dla nowej gry");
         dialog.setContentText("Rozmiar:");
 
-        String wybor = dialog.showAndWait().orElse(duza);
-        if (mala.equals(wybor)) {
-            return 3;
+        Optional<String> wybor = dialog.showAndWait();
+        if (wybor.isEmpty()) {
+            return Optional.empty();
         }
-        if (srednia.equals(wybor)) {
-            return 4;
+        if (mala.equals(wybor.get())) {
+            return Optional.of(3);
         }
-        return 5;
+        if (srednia.equals(wybor.get())) {
+            return Optional.of(4);
+        }
+        return Optional.of(5);
     }
 
     public static void main(String[] args) {

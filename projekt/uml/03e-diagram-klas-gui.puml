@@ -37,6 +37,7 @@ package "gra.gui" {
   class GraApp {
     + start(stage: Stage): void
     + {static} zapytajORozmiarMapy(): int
+    + {static} wybierzRozmiarMapy(): Optional<Integer>
     + {static} main(args: String[]): void
   }
 
@@ -50,6 +51,7 @@ package "gra.gui" {
     - Set<Heks> polaRuchu
     - Set<Heks> polaAtaku
     - boolean turaAIWTrakcie
+    - boolean wyswietlonoKoniecGry
     + inicjalizuj(silnikGry: SilnikGry, repozytorium: RepozytoriumStanuGry, drzewkoTechnologii: DrzewkoTechnologii): void
     + aktualizuj(): void
     - obsluzDrzewkoTechnologii(): void
