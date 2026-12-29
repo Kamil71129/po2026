@@ -36,6 +36,7 @@ public class Main {
 
             MenuKonsolowe menu = new MenuKonsolowe(kontroler, scanner, System.out);
             menu.uruchom();
+
         }
     }
 
