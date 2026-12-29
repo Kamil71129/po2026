@@ -40,7 +40,7 @@ Z katalogu `projekt/`:
 ```bash
 mvn test
 ```
-Projekt zawiera **56 testów jednostkowych JUnit** obejmujących logikę modelu (`gra.model`), persystencję i konfigurację JSON (`gra.persystencja`) oraz warstwę widoku i kontrolera (`gra.widok`).
+Projekt zawiera **57 testów jednostkowych JUnit** obejmujących logikę modelu (`gra.model`), persystencję i konfigurację JSON (`gra.persystencja`) oraz warstwę widoku i kontrolera (`gra.widok`).
 
 ---
 

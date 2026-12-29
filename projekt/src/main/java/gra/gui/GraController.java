@@ -420,7 +420,8 @@ public class GraController implements Obserwator {
                     wZasieguAtaku = odleglosc >= 1 && odleglosc <= lucznik.getZasiegAtaku();
                 } else {
                     wZasieguAtaku = odleglosc == 1
-                            && silnikGry.obliczKosztRuchu(jednostka, kandydat, true) <= jednostka.getPozostalyRuch();
+                            && kandydat.getTeren().isPrzejezdny()
+                            && jednostka.getPozostalyRuch() >= 1;
                 }
                 if (wZasieguAtaku) {
                     polaAtaku.add(kandydat);

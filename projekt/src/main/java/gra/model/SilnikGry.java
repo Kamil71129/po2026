@@ -138,10 +138,13 @@ public class SilnikGry implements Obserwowany {
                 if (odleglosc != 1) {
                     throw new NiedozwolonyRuchException("Atak wrecz wymaga bezposredniego sasiedztwa z wrogiem.");
                 }
-                kosztDojscia = mapa.obliczKosztSciezki(aktywnaJednostka.getPozycja(), docelowyHeks, true);
-                if (kosztDojscia > aktywnaJednostka.getPozostalyRuch()) {
-                    throw new NiedozwolonyRuchException("Cel znajduje sie poza zasiegiem lub teren jest nieprzejezdny.");
+                if (!docelowyHeks.getTeren().isPrzejezdny()) {
+                    throw new NiedozwolonyRuchException("Nie mozna zaatakowac wrecz jednostki na nieprzejezdnym terenie.");
                 }
+                if (aktywnaJednostka.getPozostalyRuch() < 1) {
+                    throw new NiedozwolonyRuchException("Brak punktow ruchu na atak wrecz w tej turze.");
+                }
+                kosztDojscia = Math.min(aktywnaJednostka.getPozostalyRuch(), docelowyHeks.getTeren().getKosztRuchu());
             }
 
             Gracz obroncaGracz = znajdzWlascicielaJednostki(jednostkaNaCelu);

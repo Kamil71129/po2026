@@ -159,4 +159,36 @@ public class SilnikGryIAITest {
         SilnikGry silnik = new  SilnikGry(mapa, List.of(gracz1, gracz2));
         silnik.wykonajRuchLubAtak("W-1", 2, 0);
     }
+
+    @Test
+    public void atakWreczWMniejNizKosztTerenuDozwolonyIZerujeRuchPoWejsciu() {
+        MapaHeksagonalna mapa = new MapaHeksagonalna();
+        Heks h0 = new Heks(0, 0, TypTerenu.ROWNINA);
+        Heks h1 = new Heks(1, 0, TypTerenu.ROWNINA);
+        Heks h2 = new Heks(2, 0, TypTerenu.ROWNINA);
+        Heks las = new Heks(3, 0, TypTerenu.LAS); // koszt 2
+        mapa.dodajHeks(h0);
+        mapa.dodajHeks(h1);
+        mapa.dodajHeks(h2);
+        mapa.dodajHeks(las);
+
+        Gracz gracz1 = new Gracz("Gracz 1", false);
+        Gracz gracz2 = new Gracz("Gracz 2", false);
+
+        Jednostka wojownik = FabrykaJednostek.utworzJednostke(TypJednostki.WOJOWNIK, "W-1", h0);
+        Jednostka wrog = FabrykaJednostek.utworzJednostke(TypJednostki.ZWIADOWCA, "Z-1", las);
+        wrog.otrzymajObrazenia(70); // 10 HP, zginie od jednego ataku
+        gracz1.dodajJednostke(wojownik);
+        gracz2.dodajJednostke(wrog);
+
+        SilnikGry silnik = new SilnikGry(mapa, List.of(gracz1, gracz2));
+        silnik.wykonajRuchLubAtak("W-1", 2, 0); // zuzywa 2 z 3 ruchu -> zostaje 1/3
+        assertEquals(1, wojownik.getPozostalyRuch());
+
+        // Mimo ze las kosztuje 2, majac 1/3 ruchu mozna zaatakowac sasiada i wejsc na jego pole
+        silnik.wykonajRuchLubAtak("W-1", 3, 0);
+        assertFalse(wrog.czyZyje());
+        assertEquals(las, wojownik.getPozycja());
+        assertEquals(0, wojownik.getPozostalyRuch());
+    }
 }

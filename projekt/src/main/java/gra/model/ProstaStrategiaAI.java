@@ -182,7 +182,8 @@ public class ProstaStrategiaAI implements StrategiaAI {
             }
             int odleglosc = start.obliczOdlegloscDo(heks);
             if (odleglosc >= 1 && odleglosc <= zasieg) {
-                if (jednostka instanceof Lucznik || jednostka.czyWzasiegu(heks)) {
+                if (jednostka instanceof Lucznik
+                        || (heks.getTeren().isPrzejezdny() && jednostka.getPozostalyRuch() >= 1)) {
                     return heks;
                 }
             }

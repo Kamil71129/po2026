@@ -361,7 +361,7 @@ public class MenuKonsolowe {
             } else if (!gracz.getJednostki().contains(naHeksie) && naHeksie.czyZyje()) {
                 boolean wZasieguAtaku = (jednostka instanceof Lucznik lucznik)
                         ? (odleglosc >= 1 && odleglosc <= lucznik.getZasiegAtaku())
-                        : (odleglosc == 1 && silnik.obliczKosztRuchu(jednostka, heks, true) <= jednostka.getPozostalyRuch());
+                        : (odleglosc == 1 && heks.getTeren().isPrzejezdny() && jednostka.getPozostalyRuch() >= 1);
                 if (wZasieguAtaku && heks.isOdkryty()) {
                     String opis = "ATAK na " + naHeksie.getIdentyfikator()
                             + " (" + naHeksie.getNazwa() + ", HP: " + naHeksie.getPunktyZycia() + ")";
