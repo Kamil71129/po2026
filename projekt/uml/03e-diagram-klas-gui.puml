@@ -1,0 +1,105 @@
+@startuml
+title Diagram klas — Warstwa GUI JavaFX (gra.gui)
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 35
+skinparam ranksep 45
+
+abstract class "javafx.application.Application" as Application <<JavaFX>> #F3F4F6 {
+  + start(stage: Stage): void
+}
+
+interface Obserwator <<gra.model>> #F3F4F6 {
+  + aktualizuj(): void
+}
+class SilnikGry <<gra.model>> #F3F4F6
+class DrzewkoTechnologii <<gra.model>> #F3F4F6
+class Osada <<gra.model>> #F3F4F6
+class WatekTuryAI <<gra.model>> #F3F4F6
+interface RepozytoriumStanuGry <<gra.persystencja>> #F3F4F6
+class KonfiguracjaTechnologiiJson <<gra.persystencja>> #F3F4F6
+class Main <<gra>> #F3F4F6
+
+hide SilnikGry members
+hide DrzewkoTechnologii members
+hide Osada members
+hide WatekTuryAI members
+hide RepozytoriumStanuGry members
+hide KonfiguracjaTechnologiiJson members
+hide Main members
+
+package "gra.gui" {
+
+  class Launcher {
+    + {static} main(args: String[]): void
+  }
+
+  class GraApp {
+    + start(stage: Stage): void
+    + {static} zapytajORozmiarMapy(): int
+    + {static} main(args: String[]): void
+  }
+
+  class GraController {
+    - SilnikGry silnikGry
+    - RepozytoriumStanuGry repozytorium
+    - DrzewkoTechnologii drzewkoTechnologii
+    - PanelOsadyWidok panelOsadyWidok
+    - Heks wybranyHeks
+    - Jednostka wybranaJednostka
+    - Set<Heks> polaRuchu
+    - Set<Heks> polaAtaku
+    - boolean turaAIWTrakcie
+    + inicjalizuj(silnikGry: SilnikGry, repozytorium: RepozytoriumStanuGry, drzewkoTechnologii: DrzewkoTechnologii): void
+    + aktualizuj(): void
+    - obsluzDrzewkoTechnologii(): void
+    - obsluzZapisz(): void
+    - obsluzWczytaj(): void
+    - obsluzNowaGra(): void
+    - obsluzZakonczTure(): void
+  }
+
+  class DrzewkoTechnologiiController {
+    - SilnikGry silnikGry
+    - Stage okno
+    + {static} otworzOkno(wlasciciel: Window, silnikGry: SilnikGry, naKomunikat: Consumer<String>, naBlad: Consumer<String>): void
+    - obsluzZamknij(): void
+  }
+
+  class PanelOsadyWidok {
+    + wypelnijAkcjeOsady(kontener: VBox, silnikGry: SilnikGry, osada: Osada, naKomunikat: Consumer<String>, naBlad: Consumer<String>): void
+  }
+
+  class IkonyMapy {
+    + {static} utworzIkoneTerenu(teren: TypTerenu, srodekX: double, srodekY: double, skala: double, przygaszona: boolean): Group
+    + {static} utworzIkoneZamku(srodekX: double, srodekY: double, skala: double, kolorRamki: Color, kolorTla: Color): Group
+    + {static} utworzIkoneJednostki(jednostka: Jednostka, srodekX: double, srodekY: double, skala: double, kolorTlaZetonu: Color): Group
+  }
+
+  note bottom of GraController
+    Widoki FXML: glowny-widok.fxml, drzewko-technologii.fxml
+    Arkusz stylów: styl.css (ciemny motyw strategiczny).
+    Metoda aktualizuj() deleguje odświeżenie UI przez Platform.runLater()
+    dla bezpieczeństwa wątku JavaFX przy pracy WatekTuryAI.
+  end note
+
+  Launcher ..> GraApp : uruchamia
+  GraApp --|> Application
+  GraApp ..> Main : tworzy grę startową
+  GraApp ..> KonfiguracjaTechnologiiJson : wczytuje technologie.json
+  GraApp ..> GraController : ładuje glowny-widok.fxml
+
+  GraController ..|> Obserwator
+  GraController --> SilnikGry
+  GraController --> RepozytoriumStanuGry
+  GraController --> DrzewkoTechnologii
+  GraController *-- PanelOsadyWidok
+  GraController ..> DrzewkoTechnologiiController : otwiera okno modalne
+  GraController ..> IkonyMapy : rysuje ikony wektorowe
+  GraController ..> WatekTuryAI : uruchamia turę AI
+
+  DrzewkoTechnologiiController --> SilnikGry
+  PanelOsadyWidok ..> SilnikGry
+  PanelOsadyWidok ..> Osada
+}
+@enduml
