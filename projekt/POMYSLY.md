@@ -32,6 +32,11 @@ Lista ulepszeń do wdrożenia w kolejnych krokach (obecna wersja konsolowa jest 
   - dodano przeciążenie `Main.utworzGreStartowa(long ziarnoMapy)` wywoływane z `System.currentTimeMillis()` w `main()`.
 - [ ] **Wiele slotów zapisu (opcjonalnie)** (`StanGryZapisJson` / `MenuKonsolowe`):
   - zapisywanie w katalogu `zapisy/` (już dodanym do `.gitignore`), np. `zapisy/autosave.json` + własne nazwy zapisów.
+- [x] **Wybór rozmiaru mapy przy starcie / nowej grze (opcjonalnie)** (`GraController` / `Main`):
+  - domyślnie w GUI mapa ma promień `5` (`91` pól) z automatycznym centrowaniem planszy,
+  - dodać dialog wyboru rozmiaru mapy (Mała `37` / Średnia `61` / Duża `91` pól) przy starcie gry lub kliknięciu `Nowa gra`.
+- [ ] **Wyniesienie budynków do `budynki.json` + dodatkowe budynki (opcjonalnie, po GUI)** (`Osada` / `KonfiguracjaBudynkowJson`):
+  - przeniesienie definicji budynków (koszt, bonusy przychodu, opis) do pliku JSON i dodanie kilku nowych typów budynków.
 
 ## Większe rozszerzenie (opcjonalne)
 
