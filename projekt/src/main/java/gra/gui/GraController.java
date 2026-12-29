@@ -30,6 +30,16 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 import javafx.geometry.VPos;
+import gra.model.NiedozwolonyRuchException;
+import javafx.scene.control.TextInputDialog;
+import java.util.HashSet;
+import java.util.Optional;
+import java.util.Set;
+import gra.Main;
+import gra.model.ProstaStrategiaAI;
+import gra.model.WatekTuryAI;
+import gra.persystencja.BladPersystencjiException;
+import javafx.scene.control.Alert;
 
 import java.util.List;
 import java.util.Map;
@@ -45,11 +55,20 @@ public class GraController implements Obserwator {
     @FXML private VBox panelAkcji;
     @FXML private ListView<String> listaZdarzen;
     @FXML private Button przyciskZakonczTure;
+    @FXML private Button przyciskTechnologie;
+    @FXML private Button przyciskZapisz;
+    @FXML private Button przyciskWczytaj;
+    @FXML private Button przyciskNowaGra;
 
     private SilnikGry silnikGry;
     private RepozytoriumStanuGry repozytorium;
     private DrzewkoTechnologii drzewkoTechnologii;
     private Heks wybranyHeks;
+    private Jednostka wybranaJednostka;
+    private Set<Heks> polaRuchu = new HashSet<>();
+    private Set<Heks> polaAtaku = new HashSet<>();
+    private boolean turaAIWTrakcie;
+    private boolean wyswietlonoKoniecGry;
 
     public void inicjalizuj(
             SilnikGry silnikGry,
@@ -92,8 +111,11 @@ public class GraController implements Obserwator {
             listaZdarzen.scrollTo(listaZdarzen.getItems().size() - 1);
         }
 
+        przeliczZasiegWybranejJednostki();
         rysujMape();
         odswiezSzczegoly();
+        odswiezAkcje();
+        sprawdzKoniecGry();
     }
 
     private void rysujMape() {
@@ -132,13 +154,23 @@ public class GraController implements Obserwator {
             szesciokat.setFill(kolorTerenu(heks));
 
             boolean wybrany = heks.equals(wybranyHeks);
-            szesciokat.setStroke(wybrany ? Color.web("#facc15") : Color.web("#1e293b"));
-            szesciokat.setStrokeWidth(wybrany ? 3.5 : 1.5);
-            szesciokat.setOnMouseClicked(event -> {
-                wybranyHeks = heks;
-                rysujMape();
-                odswiezSzczegoly();
-            });
+            boolean wZasieguAtaku = polaAtaku.contains(heks);
+            boolean wZasieguRuchu = polaRuchu.contains(heks);
+            if (wybrany) {
+                szesciokat.setStroke(Color.web("#facc15"));
+                szesciokat.setStrokeWidth(3.5);
+            } else if (wZasieguAtaku) {
+                szesciokat.setStroke(Color.web("#ef4444"));
+                szesciokat.setStrokeWidth(3.5);
+            } else if (wZasieguRuchu) {
+                szesciokat.setStroke(Color.web("#ffffff"));
+                szesciokat.setStrokeWidth(2.8);
+            } else {
+                szesciokat.setStroke(Color.web("#1e293b"));
+                szesciokat.setStrokeWidth(1.5);
+            }
+
+            szesciokat.setOnMouseClicked(event -> obsluzKlikniecieHeksa(heks));
             planszaMapy.getChildren().add(szesciokat);
 
             if (!heks.isOdkryty()) {
@@ -235,6 +267,164 @@ public class GraController implements Obserwator {
         etykietaSzczegoly.setText(opis.toString());
     }
 
+    private void obsluzKlikniecieHeksa(Heks kliknietyHeks) {
+        if (turaAIWTrakcie || silnikGry.czyGraZakonczona()) {
+            wybranyHeks = kliknietyHeks;
+            rysujMape();
+            odswiezSzczegoly();
+            return;
+        }
+
+        if (czyTuraGraczaLudzkiego()
+                && wybranaJednostka != null
+                && (polaRuchu.contains(kliknietyHeks) || polaAtaku.contains(kliknietyHeks))) {
+            try {
+                String idJednostki = wybranaJednostka.getIdentyfikator();
+                silnikGry.wykonajRuchLubAtak(
+                        idJednostki,
+                        kliknietyHeks.getWspolrzednaQ(),
+                        kliknietyHeks.getWspolrzednaR()
+                );
+                if (wybranaJednostka.czyZyje() && wybranaJednostka.getPozycja() != null) {
+                    wybranyHeks = wybranaJednostka.getPozycja();
+                }
+                else {
+                    wybranyHeks = kliknietyHeks;
+                }
+                pokazKomunikat("Wykonano akcje jednostka " + idJednostki + ".");
+                odswiezWidok();
+            } catch (NiedozwolonyRuchException blad) {
+                pokazBlad(blad.getMessage());
+            }
+            return;
+        }
+
+        wybranyHeks = kliknietyHeks;
+        przeliczZasiegWybranejJednostki();
+        rysujMape();
+        odswiezSzczegoly();
+        odswiezAkcje();
+    }
+
+    private void przeliczZasiegWybranejJednostki() {
+        polaRuchu.clear();
+        polaAtaku.clear();
+        wybranaJednostka = null;
+
+        if (wybranyHeks == null || !czyTuraGraczaLudzkiego() || silnikGry.czyGraZakonczona() || turaAIWTrakcie) {
+            return;
+        }
+
+        Gracz graczLudzki = pobierzGraczaLudzkiego();
+        Jednostka jednostka = wybranyHeks.getJednostka();
+        if (jednostka == null || !jednostka.czyZyje() || !graczLudzki.getJednostki().contains(jednostka)) {
+            return;
+        }
+
+        wybranaJednostka = jednostka;
+        for (Heks kandydat : silnikGry.getMapa().getHeksy().values()) {
+            if(kandydat.equals(wybranyHeks) || !kandydat.isOdkryty()) {
+                continue;
+            }
+            Jednostka naHeksie = kandydat.getJednostka();
+            if (naHeksie == null) {
+                if (kandydat.getTeren().isPrzejezdny()) {
+                    int koszt = silnikGry.obliczKosztRuchu(jednostka, kandydat, false);
+                    if (koszt <= jednostka.getPozostalyRuch()) {
+                        polaRuchu.add(kandydat);
+                    }
+                }
+            } else if (naHeksie.czyZyje() && !graczLudzki.getJednostki().contains(naHeksie)) {
+                int odleglosc = wybranyHeks.obliczOdlegloscDo(kandydat);
+                boolean wZasieguAtaku;
+                if (jednostka instanceof Lucznik lucznik) {
+                    wZasieguAtaku = odleglosc >= 1 && odleglosc <= lucznik.getZasiegAtaku();
+                } else {
+                    wZasieguAtaku = odleglosc == 1
+                            && silnikGry.obliczKosztRuchu(jednostka, kandydat, true) <= jednostka.getPozostalyRuch();
+                }
+                if (wZasieguAtaku) {
+                    polaAtaku.add(kandydat);
+                }
+            }
+        }
+    }
+
+    private void odswiezAkcje() {
+        panelAkcji.getChildren().clear();
+        if (wybranyHeks == null || !czyTuraGraczaLudzkiego() || silnikGry.czyGraZakonczona() || turaAIWTrakcie) {
+            return;
+        }
+
+        Gracz graczLudzki = pobierzGraczaLudzkiego();
+        Jednostka jednostka = wybranyHeks.getJednostka();
+        if (jednostka != null && jednostka.czyZyje() && graczLudzki.getJednostki().contains(jednostka)) {
+            if (jednostka.getPunktyZycia() < jednostka.getMaksymalnePunktyZycia()) {
+                Button przyciskUlecz = new Button(String.format(
+                        "Ulecz (+%d HP | %d Zywn)",
+                        SilnikGry.PUNKTY_LECZENIA, SilnikGry.KOSZT_LECZENIA_ZYWNOSC
+                ));
+                przyciskUlecz.setMaxWidth(Double.MAX_VALUE);
+                przyciskUlecz.setOnAction(e -> {
+                   try {
+                       silnikGry.uleczJednostke(jednostka.getIdentyfikator());
+                       pokazKomunikat("Uleczono jednostke " + jednostka.getIdentyfikator() + ".");
+                   } catch (NiedozwolonyRuchException blad) {
+                       pokazBlad(blad.getMessage());
+                   }
+                });
+                panelAkcji.getChildren().add(przyciskUlecz);
+            }
+
+            if (jednostka instanceof Osadnik) {
+                Button przyciskZalozOsade = new Button("Zaloz osade");
+                przyciskZalozOsade.setMaxWidth(Double.MAX_VALUE);
+                przyciskZalozOsade.setOnAction(event -> obsluzZalozenieOsady(jednostka));
+                panelAkcji.getChildren().add(przyciskZalozOsade);
+            }
+        }
+
+        //Tu po mergu z Kamilkiem podepne panel osady dla wlasnej osady
+
+    }
+
+    private void obsluzZalozenieOsady(Jednostka osadnik) {
+        TextInputDialog dialog = new TextInputDialog("NowaOsada");
+        dialog.setTitle("Zakladanie osady");
+        dialog.setHeaderText("Podaj jednowyrazowa nazwe nowej osady:");
+        dialog.setContentText("Nazwa:");
+
+        Optional<String> wynik = dialog.showAndWait();
+        if (wynik.isEmpty()) {
+            return;
+        }
+        String nazwa =  wynik.get().trim();
+        if (nazwa.isEmpty() || nazwa.contains(" ")) {
+            pokazBlad("Nazwa osady musi byc 1 wyrazem bez spacji.");
+            return;
+        }
+        try {
+            silnikGry.zalozOsade(osadnik.getIdentyfikator(), nazwa);
+            pokazKomunikat("Zalozono nowa osade " + nazwa);
+        } catch (NiedozwolonyRuchException | IllegalArgumentException blad) {
+            pokazBlad(blad.getMessage());
+        }
+    }
+
+    private boolean czyTuraGraczaLudzkiego() {
+        return silnikGry != null && !silnikGry.getAktywnyGracz().isSterowanyPrzezAI();
+    }
+
+    private void pokazKomunikat(String tresc) {
+        etykietaKomunikatu.setStyle("-fx-text-fill: #0f172a; -fx-font-size: 13px;");
+        etykietaKomunikatu.setText(tresc);
+    }
+
+    private void pokazBlad(String tresc) {
+        etykietaKomunikatu.setStyle("-fx-text-fill: #dc2626; -fx-font-size: 13px; -fx-font-weight: bold;");
+        etykietaKomunikatu.setText("[BLAD] " + tresc);
+    }
+
     private int obliczPromienMapy() {
         int maksymalnyPromien = 3;
         for (Heks heks : silnikGry.getMapa().getHeksy().values()) {
@@ -313,26 +503,131 @@ public class GraController implements Obserwator {
 
     @FXML
     private void obsluzDrzewkoTechnologii() {
-        etykietaKomunikatu.setText("Drzewko technologii pozniej");
+        etykietaKomunikatu.setText("Drzewko technologii po mergu z kamilkiem");
     }
 
     @FXML
     private void obsluzZapisz() {
-        etykietaKomunikatu.setText("Zapis pozniej");
+        if (turaAIWTrakcie) {
+            return;
+        }
+        try {
+            repozytorium.zapisz(silnikGry);
+            pokazKomunikat("Zapisano stan gry.");
+        } catch (BladPersystencjiException blad) {
+            pokazBlad(blad.getMessage());
+        }
     }
 
     @FXML
     private void obsluzWczytaj() {
-        etykietaKomunikatu.setText("Wczytywanie pozniej");
+        if (turaAIWTrakcie) {
+            return;
+        }
+        try {
+            SilnikGry wczytany = repozytorium.wczytaj();
+            podmienSilnikGry(wczytany, "Wczytano zapis gry.");
+        } catch (BladPersystencjiException blad) {
+            pokazBlad(blad.getMessage());
+        }
     }
 
     @FXML
     private void obsluzNowaGra() {
-        etykietaKomunikatu.setText("Nowa gre pozniej");
+        if (turaAIWTrakcie) {
+            return;
+        }
+        int promienMapy = GraApp.zapytajORozmiarMapy();
+        SilnikGry nowySilnik = Main.utworzGreStartowa(System.currentTimeMillis(), drzewkoTechnologii, promienMapy);
+        podmienSilnikGry(nowySilnik, "Rozpoczeto nowa gre.");
     }
 
     @FXML
     private void obsluzZakonczTure() {
-        etykietaKomunikatu.setText("Konczenie tury i AI pozniej.");
+        if (turaAIWTrakcie || silnikGry.czyGraZakonczona()) {
+            return;
+        }
+        try {
+            silnikGry.zakonczTure();
+        } catch (NiedozwolonyRuchException blad) {
+            pokazBlad(blad.getMessage());
+            return;
+        }
+
+        if (silnikGry.czyGraZakonczona()) {
+            odswiezWidok();
+            return;
+        }
+
+        Gracz aktywny = silnikGry.getAktywnyGracz();
+        if(aktywny.isSterowanyPrzezAI()) {
+            turaAIWTrakcie = true;
+            ustawBlokadeNaTureAI(true);
+            pokazKomunikat("Tura przeciwnika AI (" + aktywny.getNazwa() + ")...");
+            odswiezWidok();
+
+            WatekTuryAI watekAI = new WatekTuryAI(silnikGry, new ProstaStrategiaAI());
+            watekAI.uruchomTureAsynchronicznie();
+
+            Thread oczekiwanieNaAI = new Thread(() -> {
+                watekAI.poczekajNaZakonczenie();
+                Platform.runLater(() -> {
+                    turaAIWTrakcie = false;
+                    ustawBlokadeNaTureAI(false);
+                    pokazKomunikat("Twoja tura (Tura " + silnikGry.getNumerTury() + ").");
+                    odswiezWidok();
+                });
+            }, "gui-oczekiwanie-na-ai");
+            oczekiwanieNaAI.setDaemon(true);
+            oczekiwanieNaAI.start();
+        }
+    }
+
+    private void podmienSilnikGry(SilnikGry nowySilnik, String komunikat) {
+        if (this.silnikGry != null) {
+            this.silnikGry.wyrejestrujObserwatora(this);
+        }
+        this.silnikGry = nowySilnik;
+        this.silnikGry.zarejestrujObserwatora(this);
+        this.wybranyHeks = null;
+        this.wybranaJednostka = null;
+        this.polaAtaku.clear();
+        this.polaRuchu.clear();
+        this.turaAIWTrakcie = false;
+        this.wyswietlonoKoniecGry = false;
+        listaZdarzen.getItems().clear();
+        ustawBlokadeNaTureAI(false);
+        odswiezWidok();
+        pokazKomunikat(komunikat);
+    }
+
+    private void ustawBlokadeNaTureAI(boolean zablokowane) {
+        przyciskZakonczTure.setDisable(zablokowane);
+        przyciskTechnologie.setDisable(zablokowane);
+        przyciskZapisz.setDisable(zablokowane);
+        przyciskWczytaj.setDisable(zablokowane);
+        przyciskNowaGra.setDisable(zablokowane);
+    }
+
+    private void sprawdzKoniecGry() {
+        if (!silnikGry.czyGraZakonczona()) {
+            return;
+        }
+        przyciskZakonczTure.setDisable(true);
+        przyciskTechnologie.setDisable(true);
+        if (wyswietlonoKoniecGry) {
+            return;
+        }
+        wyswietlonoKoniecGry = true;
+
+        String zwyciezca = silnikGry.getZwyciezca() != null ? silnikGry.getZwyciezca().getNazwa() : "Brak";
+        String powod = silnikGry.getPowodZwyciestwa() != null ? silnikGry.getPowodZwyciestwa() : "";
+        pokazKomunikat("KONIEC GRY! Zwyciezca: " + zwyciezca + " - " + powod);
+
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("Koniec gry");
+        alert.setHeaderText("Zwyciezca: " + zwyciezca);
+        alert.setContentText(powod);
+        alert.show();
     }
 }
