@@ -1,16 +1,17 @@
 /* =========================================================
-   Gra Strategiczna 4X — arkusz stylow JavaFX
+   Gra Strategiczna 4X — ciemny motyw strategiczny JavaFX
    ========================================================= */
 
 .root {
     -fx-font-family: "Segoe UI", "System", sans-serif;
+    -fx-background-color: #0f172a;
 }
 
 /* --- Przyciski --- */
 .button {
-    -fx-background-color: #ffffff;
-    -fx-text-fill: #0f172a;
-    -fx-border-color: #cbd5e1;
+    -fx-background-color: #334155;
+    -fx-text-fill: #f8fafc;
+    -fx-border-color: #475569;
     -fx-border-width: 1;
     -fx-background-radius: 6;
     -fx-border-radius: 6;
@@ -21,56 +22,85 @@
 }
 
 .button:hover {
-    -fx-background-color: #eff6ff;
+    -fx-background-color: #3b4f6b;
     -fx-border-color: #60a5fa;
-    -fx-text-fill: #1d4ed8;
+    -fx-text-fill: #ffffff;
 }
 
 .button:pressed {
-    -fx-background-color: #dbeafe;
-    -fx-border-color: #2563eb;
+    -fx-background-color: #1e40af;
+    -fx-border-color: #93c5fd;
     -fx-translate-y: 1;
 }
 
 .button:disabled {
-    -fx-background-color: #e2e8f0;
+    -fx-background-color: #1e293b;
     -fx-text-fill: #64748b;
-    -fx-border-color: #cbd5e1;
-    -fx-opacity: 0.75;
+    -fx-border-color: #334155;
+    -fx-opacity: 0.72;
     -fx-cursor: default;
 }
 
 /* Wyrozniony przycisk glowny (np. Zakoncz ture) */
 .przycisk-glowny {
-    -fx-background-color: #2563eb;
+    -fx-background-color: linear-gradient(to bottom, #3b82f6, #2563eb);
     -fx-text-fill: #ffffff;
-    -fx-border-color: #1d4ed8;
+    -fx-border-color: #60a5fa;
     -fx-font-weight: bold;
 }
 
 .przycisk-glowny:hover {
-    -fx-background-color: #1d4ed8;
-    -fx-border-color: #1e40af;
+    -fx-background-color: linear-gradient(to bottom, #60a5fa, #2563eb);
+    -fx-border-color: #93c5fd;
     -fx-text-fill: #ffffff;
 }
 
 .przycisk-glowny:pressed {
-    -fx-background-color: #1e40af;
-    -fx-border-color: #1e3a8a;
+    -fx-background-color: #1d4ed8;
+    -fx-border-color: #93c5fd;
     -fx-text-fill: #ffffff;
 }
 
 /* --- Panele i naglowki --- */
-.naglowek-sekcji {
-    -fx-font-size: 13.5px;
+.panel-boczny {
+    -fx-background-color: #1e293b;
+    -fx-border-color: #334155;
+    -fx-border-width: 0 0 0 1;
+}
+
+.karta-szczegoly {
+    -fx-background-color: #0f172a;
+    -fx-border-color: #334155;
+    -fx-border-width: 1;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-padding: 8 10 8 10;
+    -fx-text-fill: #e2e8f0;
+    -fx-font-size: 12.5px;
+}
+
+.tytul-panelu {
+    -fx-font-size: 14px;
     -fx-font-weight: bold;
-    -fx-text-fill: #0f172a;
+    -fx-text-fill: #f8fafc;
+}
+
+.naglowek-sekcji {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #fbbf24;
 }
 
 .podnaglowek-sekcji {
     -fx-font-size: 12px;
     -fx-font-weight: bold;
-    -fx-text-fill: #475569;
+    -fx-text-fill: #93c5fd;
+    -fx-padding: 4 0 0 0;
+}
+
+.separator *.line {
+    -fx-border-color: #334155;
+    -fx-border-width: 0.5 0 0 0;
 }
 
 .scroll-pane {
@@ -82,10 +112,26 @@
     -fx-background-color: transparent;
 }
 
+.scroll-bar:vertical,
+.scroll-bar:horizontal {
+    -fx-background-color: #0f172a;
+}
+
+.scroll-bar:vertical .thumb,
+.scroll-bar:horizontal .thumb {
+    -fx-background-color: #475569;
+    -fx-background-radius: 5;
+}
+
+.scroll-bar:vertical .thumb:hover,
+.scroll-bar:horizontal .thumb:hover {
+    -fx-background-color: #64748b;
+}
+
 /* --- Lista dziennika zdarzen --- */
 .list-view {
-    -fx-background-color: #ffffff;
-    -fx-border-color: #cbd5e1;
+    -fx-background-color: #0f172a;
+    -fx-border-color: #334155;
     -fx-border-width: 1;
     -fx-background-radius: 6;
     -fx-border-radius: 6;
@@ -95,17 +141,21 @@
 .list-view .list-cell {
     -fx-padding: 5 8 5 8;
     -fx-font-size: 12px;
-    -fx-text-fill: #1e293b;
-    -fx-background-color: transparent;
+    -fx-text-fill: #e2e8f0;
+    -fx-background-color: #0f172a;
 }
 
 .list-view .list-cell:odd {
-    -fx-background-color: #f8fafc;
+    -fx-background-color: #162032;
+}
+
+.list-view .list-cell:empty {
+    -fx-background-color: #0f172a;
 }
 
 .list-view .list-cell:selected {
-    -fx-background-color: #dbeafe;
-    -fx-text-fill: #1e3a8a;
+    -fx-background-color: #1d4ed8;
+    -fx-text-fill: #ffffff;
 }
 
 /* --- Pasek postepu badan --- */
@@ -134,27 +184,27 @@
 }
 
 .karta-tech-zbadana {
-    -fx-background-color: #dcfce7;
+    -fx-background-color: #052e16;
     -fx-border-color: #22c55e;
 }
 
 .karta-tech-aktywna {
-    -fx-background-color: #dbeafe;
-    -fx-border-color: #2563eb;
+    -fx-background-color: #172554;
+    -fx-border-color: #3b82f6;
 }
 
 .karta-tech-dostepna {
-    -fx-background-color: #ffffff;
+    -fx-background-color: #1e293b;
     -fx-border-color: #64748b;
 }
 
 .karta-tech-dostepna:hover {
-    -fx-background-color: #f8fafc;
-    -fx-border-color: #2563eb;
+    -fx-background-color: #263549;
+    -fx-border-color: #60a5fa;
 }
 
 .karta-tech-zablokowana {
-    -fx-background-color: #f1f5f9;
-    -fx-border-color: #cbd5e1;
-    -fx-opacity: 0.78;
+    -fx-background-color: #0f172a;
+    -fx-border-color: #334155;
+    -fx-opacity: 0.72;
 }

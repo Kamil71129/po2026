@@ -19,21 +19,21 @@ public class JednostkiIFabrykaTest {
         assertEquals("Z-1", zwiadowca.getIdentyfikator());
         assertEquals("Zwiadowca", zwiadowca.getNazwa());
         assertEquals(80, zwiadowca.getPunktyZycia());
-        assertEquals(3, zwiadowca.getZasiegRuchu());
+        assertEquals(4, zwiadowca.getZasiegRuchu());
         assertEquals(2, ((Zwiadowca) zwiadowca).getZasiegWidzenia());
 
         assertTrue(wojownik instanceof Wojownik);
         assertEquals("W-1", wojownik.getIdentyfikator());
         assertEquals("Wojownik", wojownik.getNazwa());
         assertEquals(100, wojownik.getPunktyZycia());
-        assertEquals(2, wojownik.getZasiegRuchu());
-        assertEquals(4, ((Wojownik) wojownik).getPremiaAtaku());
+        assertEquals(3, wojownik.getZasiegRuchu());
+        assertEquals(8, ((Wojownik) wojownik).getPremiaAtaku());
 
         assertTrue((osadnik instanceof Osadnik));
         assertEquals("OS-1", osadnik.getIdentyfikator());
         assertEquals("Osadnik", osadnik.getNazwa());
         assertEquals(60, osadnik.getPunktyZycia());
-        assertEquals(2, osadnik.getZasiegRuchu());
+        assertEquals(3, osadnik.getZasiegRuchu());
     }
 
     @Test(expected = IllegalArgumentException.class)
@@ -55,7 +55,7 @@ public class JednostkiIFabrykaTest {
         assertNull(start.getJednostka());
         assertEquals(zwiadowca, las.getJednostka());
         assertEquals(las, zwiadowca.getPozycja());
-        assertEquals(1, zwiadowca.getPozostalyRuch());
+        assertEquals(2, zwiadowca.getPozostalyRuch());
     }
 
     @Test(expected = NiedozwolonyRuchException.class)
@@ -90,10 +90,10 @@ public class JednostkiIFabrykaTest {
     @Test(expected = NiedozwolonyRuchException.class)
     public void blokadaRuchuPozaZasiegiem() {
         Heks start = new Heks(0,0, TypTerenu.ROWNINA);
-        Heks gory = new Heks(1,0, TypTerenu.GORY);
+        Heks odlegleGory = new Heks(2,0, TypTerenu.GORY); // koszt 2 * 3 = 6 > 3
         Jednostka wojownik = FabrykaJednostek.utworzJednostke(TypJednostki.WOJOWNIK, "W-4", start);
 
-        wojownik.przesunDo(gory);
+        wojownik.przesunDo(odlegleGory);
 
     }
 
@@ -106,7 +106,7 @@ public class JednostkiIFabrykaTest {
         zwiadowca.przesunDo(gory);
 
         assertEquals(gory, zwiadowca.getPozycja());
-        assertEquals(0, zwiadowca.getPozostalyRuch());
+        assertEquals(1, zwiadowca.getPozostalyRuch());
     }
 
     @Test
@@ -116,10 +116,10 @@ public class JednostkiIFabrykaTest {
         Jednostka wojownik = FabrykaJednostek.utworzJednostke(TypJednostki.WOJOWNIK, "W-5", start);
 
         wojownik.przesunDo(cel);
-        assertEquals(1, wojownik.getPozostalyRuch());
+        assertEquals(2, wojownik.getPozostalyRuch());
 
         wojownik.odnowRuch();
-        assertEquals(2, wojownik.getPozostalyRuch());
+        assertEquals(3, wojownik.getPozostalyRuch());
 
         wojownik.otrzymajObrazenia(40);
         assertEquals(60, wojownik.getPunktyZycia());

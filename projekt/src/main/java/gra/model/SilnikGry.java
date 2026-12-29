@@ -23,7 +23,7 @@ public class SilnikGry implements Obserwowany {
     private final Set<String> jednostkiKtoreAtakowaly = new HashSet<>();
     private final List<Obserwator> obserwatorzy = new ArrayList<>();
     private final List<String> ostatnieZdarzenia = new ArrayList<>();
-    public static final int KOSZT_LECZENIA_ZYWNOSC = 10;
+    public static final int KOSZT_LECZENIA_ZYWNOSC = 15;
     public static final int PUNKTY_LECZENIA = 30;
 
     public SilnikGry(MapaHeksagonalna mapa, List<Gracz> gracze) {

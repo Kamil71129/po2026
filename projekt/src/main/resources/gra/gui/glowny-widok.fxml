@@ -33,7 +33,7 @@
                 <Button fx:id="przyciskNowaGra" text="Nowa gra" onAction="#obsluzNowaGra"/>
                 <Region HBox.hgrow="ALWAYS"/>
                 <Button fx:id="przyciskZakonczTure" text="Zakoncz ture" onAction="#obsluzZakonczTure"
-                        style="-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                        styleClass="przycisk-glowny"/>
             </HBox>
         </VBox>
     </top>
@@ -47,28 +47,30 @@
     </center>
 
     <right>
-        <VBox spacing="10" prefWidth="320" style="-fx-background-color: #f8fafc; -fx-border-color: #cbd5e1; -fx-border-width: 0 0 0 1;">
+        <VBox spacing="10" prefWidth="330" styleClass="panel-boczny">
             <padding>
                 <Insets top="12" right="12" bottom="12" left="12"/>
             </padding>
 
-            <Label text="Wybrane pole" style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
+            <Label text="Wybrane pole" styleClass="tytul-panelu"/>
             <Label fx:id="etykietaSzczegoly" text="Kliknij dowolny heks na mapie." wrapText="true"
-                   style="-fx-font-size: 13px;"/>
+                   maxWidth="Infinity" minHeight="-Infinity" styleClass="karta-szczegoly"/>
 
             <Separator/>
-            <Label text="Akcje" style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
-            <VBox fx:id="panelAkcji" spacing="6"/>
+            <Label text="Akcje" styleClass="tytul-panelu"/>
+            <ScrollPane fitToWidth="true" prefHeight="205" minHeight="95" VBox.vgrow="SOMETIMES">
+                <VBox fx:id="panelAkcji" spacing="6"/>
+            </ScrollPane>
 
             <Separator/>
-            <Label text="Dziennik zdarzen" style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
-            <ListView fx:id="listaZdarzen" VBox.vgrow="ALWAYS"/>
+            <Label text="Dziennik zdarzen" styleClass="tytul-panelu"/>
+            <ListView fx:id="listaZdarzen" minHeight="135" VBox.vgrow="ALWAYS"/>
         </VBox>
     </right>
 
     <bottom>
-        <HBox alignment="CENTER_LEFT" style="-fx-background-color: #e2e8f0; -fx-padding: 6 12 6 12;">
-            <Label fx:id="etykietaKomunikatu" text="Gotowy do gry." style="-fx-font-size: 13px;"/>
+        <HBox alignment="CENTER_LEFT" style="-fx-background-color: #0f172a; -fx-border-color: #334155; -fx-border-width: 1 0 0 0; -fx-padding: 7 14 7 14;">
+            <Label fx:id="etykietaKomunikatu" text="Gotowy do gry." style="-fx-text-fill: #e2e8f0; -fx-font-size: 13px;"/>
         </HBox>
     </bottom>
 

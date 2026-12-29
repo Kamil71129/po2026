@@ -111,15 +111,15 @@ public class Mechaniki4XTest {
         gracz1.dodajJednostke(wojownik);
         gracz2.dodajJednostke(zwiadowca);
 
-        // Wojownik: 18 + 4 (premia) + 3 (Kowalstwo) = 25; Zwiadowca: 8 + 2 (Fortyfikacje) = 10 -> 15 obrazen
+        // Wojownik: 40 + 8 (premia) + 3 (Kowalstwo) = 51; Zwiadowca: 8 + 2 (Fortyfikacje) = 10 -> 41 obrazen
         silnik.wykonajRuchLubAtak("W-1", 1, 0);
-        assertEquals(65, zwiadowca.getPunktyZycia());
+        assertEquals(39, zwiadowca.getPunktyZycia());
         assertFalse(silnik.czyGraZakonczona());
 
         // Dobijamy wroga w kolejnej rundzie
         silnik.zakonczTure();
         silnik.zakonczTure();
-        zwiadowca.otrzymajObrazenia(55); // Zostaje 10 HP
+        zwiadowca.otrzymajObrazenia(29); // Zostaje 10 HP
         silnik.wykonajRuchLubAtak("W-1", 1, 0);
 
         assertFalse(zwiadowca.czyZyje());
@@ -194,7 +194,7 @@ public class Mechaniki4XTest {
         Jednostka wojownik = FabrykaJednostek.utworzJednostke(TypJednostki.WOJOWNIK, "W-1", mapa.pobierzHeks(0, 0));
         wojownik.otrzymajObrazenia(20); // 80/100 HP
         gracz1.dodajJednostke(wojownik);
-        gracz1.dodajZasoby(Map.of(TypZasobu.ZYWNOSC, 15));
+        gracz1.dodajZasoby(Map.of(TypZasobu.ZYWNOSC, 20));
 
         SilnikGry silnik = new SilnikGry(mapa, List.of(gracz1, gracz2));
         silnik.uleczJednostke("W-1");
@@ -216,8 +216,8 @@ public class Mechaniki4XTest {
         rannyWojownik.otrzymajObrazenia(40);
         ai.dodajJednostke(rannyWojownik);
 
-        // 10 Zywnosci na leczenie + 12 Produkcji i 8 Zlota na budynek (za malo na rekrutacje 15/10 i rozbudowe 12/15)
-        ai.dodajZasoby(Map.of(TypZasobu.ZYWNOSC, 10, TypZasobu.PRODUKCJA, 12, TypZasobu.ZLOTO, 8));
+        // 15 Zywnosci na leczenie + 12 Produkcji i 8 Zlota na budynek (za malo na rekrutacje 15/10 i rozbudowe 12/15)
+        ai.dodajZasoby(Map.of(TypZasobu.ZYWNOSC, 15, TypZasobu.PRODUKCJA, 12, TypZasobu.ZLOTO, 8));
 
         SilnikGry silnik = new SilnikGry(mapa, List.of(gracz, ai));
         silnik.zakonczTure();

@@ -16,7 +16,7 @@ public class GraczTest {
         gracz.dodajZasoby(osada.obliczPrzychod());
 
         assertEquals(1, gracz.getOsady().size());
-        assertEquals(Integer.valueOf(6), gracz.getZasoby().get(TypZasobu.ZYWNOSC));
+        assertEquals(Integer.valueOf(4), gracz.getZasoby().get(TypZasobu.ZYWNOSC));
         assertEquals(Integer.valueOf(3), gracz.getZasoby().get(TypZasobu.NAUKA));
     }
 
@@ -40,10 +40,10 @@ public class GraczTest {
         Jednostka wojownik = FabrykaJednostek.utworzJednostke(TypJednostki.WOJOWNIK, "W-1", start);
         gracz.dodajJednostke(wojownik);
         wojownik.przesunDo(cel);
-        assertEquals(1, wojownik.getPozostalyRuch());
+        assertEquals(2, wojownik.getPozostalyRuch());
 
         gracz.odnowPunktyRuchuJednostek();
-        assertEquals(2, wojownik.getPozostalyRuch());
+        assertEquals(3, wojownik.getPozostalyRuch());
     }
 
     @Test

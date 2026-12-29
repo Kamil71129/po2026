@@ -64,7 +64,7 @@ public class Osada {
 
     public Map<TypZasobu, Integer> obliczPrzychod() {
         Map<TypZasobu, Integer> przychod = new EnumMap<>(TypZasobu.class);
-        przychod.put(TypZasobu.ZYWNOSC, 4 + poziom * 2);
+        przychod.put(TypZasobu.ZYWNOSC, 3 + poziom);
         przychod.put(TypZasobu.PRODUKCJA, 3 + poziom * 2);
         przychod.put(TypZasobu.NAUKA, 2 + poziom);
         przychod.put(TypZasobu.ZLOTO, 2 + poziom);

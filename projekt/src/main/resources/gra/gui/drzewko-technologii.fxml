@@ -15,7 +15,7 @@
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="gra.gui.DrzewkoTechnologiiController"
             prefWidth="720" prefHeight="580"
-            style="-fx-background-color: #f8fafc;">
+            style="-fx-background-color: #0f172a;">
 
     <top>
         <VBox spacing="8" style="-fx-background-color: #1e293b; -fx-padding: 14 18 14 18;">
@@ -41,7 +41,7 @@
     </top>
 
     <center>
-        <ScrollPane fitToWidth="true" style="-fx-background-color: transparent; -fx-background: #f8fafc;">
+        <ScrollPane fitToWidth="true" style="-fx-background-color: #0f172a; -fx-background: #0f172a;">
             <VBox fx:id="kontenerTechnologii" spacing="10">
                 <padding>
                     <Insets top="14" right="16" bottom="14" left="16"/>
@@ -53,9 +53,9 @@
     <bottom>
         <VBox>
             <Separator/>
-            <HBox alignment="CENTER_LEFT" spacing="10" style="-fx-background-color: #e2e8f0; -fx-padding: 10 16 10 16;">
+            <HBox alignment="CENTER_LEFT" spacing="10" style="-fx-background-color: #1e293b; -fx-padding: 10 16 10 16;">
                 <Label fx:id="etykietaStatusuOkna" text="Wybierz dostepna technologie, aby rozpoczac badanie."
-                       style="-fx-text-fill: #334155; -fx-font-size: 12px;"/>
+                       style="-fx-text-fill: #cbd5e1; -fx-font-size: 12px;"/>
                 <Region HBox.hgrow="ALWAYS"/>
                 <Button fx:id="przyciskZamknij" text="Zamknij" onAction="#obsluzZamknij" prefWidth="110"/>
             </HBox>

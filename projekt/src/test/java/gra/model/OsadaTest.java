@@ -17,7 +17,7 @@ public class OsadaTest {
 
         Map<TypZasobu, Integer> przychod = osada.obliczPrzychod();
         assertNotNull(przychod);
-        assertEquals(Integer.valueOf(6), przychod.get(TypZasobu.ZYWNOSC));
+        assertEquals(Integer.valueOf(4), przychod.get(TypZasobu.ZYWNOSC));
         assertEquals(Integer.valueOf(5), przychod.get(TypZasobu.PRODUKCJA));
         assertEquals(Integer.valueOf(3), przychod.get(TypZasobu.NAUKA));
         assertEquals(Integer.valueOf(3), przychod.get(TypZasobu.ZLOTO));
@@ -52,7 +52,7 @@ public class OsadaTest {
         osada.dodajBudynek("Targowisko");
 
         Map<TypZasobu, Integer> przychod = osada.obliczPrzychod();
-        assertEquals(Integer.valueOf(10), przychod.get(TypZasobu.ZYWNOSC));   // 6 + 4
+        assertEquals(Integer.valueOf(8), przychod.get(TypZasobu.ZYWNOSC));   // 4 + 4
         assertEquals(Integer.valueOf(9), przychod.get(TypZasobu.PRODUKCJA));  // 5 + 4
         assertEquals(Integer.valueOf(6), przychod.get(TypZasobu.NAUKA));      // 3 + 3
         assertEquals(Integer.valueOf(7), przychod.get(TypZasobu.ZLOTO));      // 3 + 4

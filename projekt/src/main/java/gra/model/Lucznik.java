@@ -4,7 +4,7 @@ public class Lucznik extends AbstrakcyjnaJednostka{
     private final int zasiegAtaku;
 
     public Lucznik(String identyfikator, Heks pozycjaStartowa) {
-        super(identyfikator, "Lucznik", 75, 16, 7, 2, pozycjaStartowa);
+        super(identyfikator, "Lucznik", 75, 36, 7, 3, pozycjaStartowa);
         this.zasiegAtaku = 2;
     }
 

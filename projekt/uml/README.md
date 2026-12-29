@@ -14,6 +14,7 @@ Zobacz sekcję **Projekt** w głównym [README](../../README.md) repozytorium �
 03a-diagram-klas-model-mapa-i-jednostki.puml - Model cz. 1: mapa heksagonalna, jednostki i fabryka
 03b-diagram-klas-model-silnik-i-rozwoj.puml - Model cz. 2: silnik gry, rozwój, walka, AI i wątki
 03c-diagram-klas-persystencja.puml          - warstwa Persystencji JSON i DTO (gra.persystencja)
-03d-diagram-klas-widok-i-kontroler.puml     - warstwa Widoku i Kontrolera (gra.widok + Main)
+03d-diagram-klas-widok-i-kontroler.puml     - warstwa Widoku i Kontrolera konsolowego (gra.widok + Main)
+03e-diagram-klas-gui.puml                   - warstwa GUI JavaFX (gra.gui: FXML, CSS, ikony wektorowe)
 04-diagram-obiektow.puml                    - migawka stanu obiektów w pamięci (tura 2)
 ```

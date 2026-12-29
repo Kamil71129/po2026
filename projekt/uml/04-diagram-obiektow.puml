@@ -47,10 +47,10 @@ object "zwiadowcaPolnocy : Zwiadowca" as zwiadowcaPolnocy {
   nazwa = "Zwiadowca I"
   punktyZycia = 80
   maksymalnePunktyZycia = 80
-  atak = 12
+  atak = 20
   obrona = 8
-  zasiegRuchu = 3
-  pozostalyRuch = 2
+  zasiegRuchu = 4
+  pozostalyRuch = 3
   zasiegWidzenia = 2
 }
 
@@ -59,11 +59,11 @@ object "wojownikWschodu : Wojownik" as wojownikWschodu {
   nazwa = "Wojownik Wschodu"
   punktyZycia = 100
   maksymalnePunktyZycia = 100
-  atak = 18
+  atak = 40
   obrona = 12
-  zasiegRuchu = 2
-  pozostalyRuch = 2
-  premiaAtaku = 4
+  zasiegRuchu = 3
+  pozostalyRuch = 3
+  premiaAtaku = 8
 }
 
 object "technologiaRolnictwo : Technologia" as technologiaRolnictwo {

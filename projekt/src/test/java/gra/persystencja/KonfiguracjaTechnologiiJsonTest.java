@@ -87,9 +87,9 @@ public class KonfiguracjaTechnologiiJsonTest {
 
         SilnikGry silnik = new SilnikGry(mapa, List.of(gracz, rywal), 1, 0, drzewko);
 
-        // Wojownik (18 + 4 premia + 5 z TECH_HANDEL = 27) vs Zwiadowca (obrona 8) -> 19 obrazen (80 - 19 = 61 HP)
+        // Wojownik (40 + 8 premia + 5 z TECH_HANDEL = 53) vs Zwiadowca (obrona 8) -> 45 obrazen (80 - 45 = 35 HP)
         silnik.wykonajRuchLubAtak("W-1", 1,0);
-        assertEquals(61, wrog.getPunktyZycia());
+        assertEquals(35, wrog.getPunktyZycia());
 
         // Zapis i odczyt z tym samym niestandardowym drzewkiem
         Path plikZapisu = katalogTymczasowy.getRoot().toPath().resolve("zapis_wlasny_tech.json");

@@ -90,5 +90,5 @@ Drzewko technologii nie jest zaszyte na sztywno w kodzie — definiuje się je w
 Wszystkie diagramy projektowe (PlantUML `.puml`) znajdują się w katalogu [`uml/`](uml/README.md), w tym:
 - diagram przypadków użycia (`01-przypadki-uzycia.puml`),
 - diagramy sekwencji (`02-sekwencja-ruch-i-walka.puml`, `02-sekwencja-zakonczenie-tury.puml`),
-- przegląd architektury i modułowe diagramy klas (`03-diagram-klas-architektura.puml`, `03a`–`03d`),
+- przegląd architektury i modułowe diagramy klas (`03-diagram-klas-architektura.puml`, `03a`–`03e`),
 - diagram obiektów (`04-diagram-obiektow.puml`).

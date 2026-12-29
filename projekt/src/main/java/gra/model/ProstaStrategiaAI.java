@@ -48,7 +48,7 @@ public class ProstaStrategiaAI implements StrategiaAI {
                 }
             }
 
-            Heks celRuchu = wybierzSasiedniHeksDoRuchu(mapa, jednostka);
+            Heks celRuchu = wybierzSasiedniHeksDoRuchu(silnikGry, mapa, graczKomputerowy, jednostka);
             if (celRuchu != null) {
                 try {
                     silnikGry.wykonajRuchLubAtak(
@@ -190,20 +190,70 @@ public class ProstaStrategiaAI implements StrategiaAI {
         return null;
     }
 
-    private Heks wybierzSasiedniHeksDoRuchu(MapaHeksagonalna mapa, Jednostka jednostka) {
+    private Heks wybierzSasiedniHeksDoRuchu(
+            SilnikGry silnikGry,
+            MapaHeksagonalna mapa,
+            Gracz graczAI,
+            Jednostka jednostka
+    ) {
         List<Heks> sasiedzi = mapa.pobierzSasiadow(jednostka.getPozycja());
-        Heks awaryjnyCel = null;
-
+        List<Heks> dostepni = new ArrayList<>();
         for (Heks sasiad : sasiedzi) {
             if (sasiad.getJednostka() == null && jednostka.czyWzasiegu(sasiad)) {
-                if (!sasiad.isOdkryty()) {
-                    return sasiad; // Priorytet dla eksploracji
+                dostepni.add(sasiad);
+            }
+        }
+        if (dostepni.isEmpty()) {
+            return null;
+        }
+
+        Heks celPrzeciwnika = znajdzNajblizszyCelPrzeciwnika(silnikGry, graczAI, jednostka.getPozycja());
+        if (celPrzeciwnika != null) {
+            Heks najlepszy = null;
+            int minOdleglosc = Integer.MAX_VALUE;
+            for (Heks kandydat : dostepni) {
+                int odleglosc = kandydat.obliczOdlegloscDo(celPrzeciwnika);
+                if (odleglosc < minOdleglosc) {
+                    minOdleglosc = odleglosc;
+                    najlepszy = kandydat;
                 }
-                if (awaryjnyCel == null) {
-                    awaryjnyCel = sasiad;
+            }
+            return najlepszy;
+        }
+
+        for (Heks kandydat : dostepni) {
+            if (!kandydat.isOdkryty()) {
+                return kandydat;
+            }
+        }
+        return dostepni.get(random.nextInt(dostepni.size()));
+    }
+
+    private Heks znajdzNajblizszyCelPrzeciwnika(SilnikGry silnikGry, Gracz graczAI, Heks start) {
+        Heks najblizszy = null;
+        int minOdleglosc = Integer.MAX_VALUE;
+
+        for (Gracz gracz : silnikGry.getGracze()) {
+            if (gracz == graczAI) {
+                continue;
+            }
+            for (Jednostka wrog : gracz.getJednostki()) {
+                if (wrog.czyZyje() && wrog.getPozycja() != null) {
+                    int d = start.obliczOdlegloscDo(wrog.getPozycja());
+                    if (d < minOdleglosc) {
+                        minOdleglosc = d;
+                        najblizszy = wrog.getPozycja();
+                    }
+                }
+            }
+            for (Osada osada : gracz.getOsady()) {
+                int d = start.obliczOdlegloscDo(osada.getPolozenie());
+                if (d < minOdleglosc) {
+                    minOdleglosc = d;
+                    najblizszy = osada.getPolozenie();
                 }
             }
         }
-        return awaryjnyCel;
+        return najblizszy;
     }
 }

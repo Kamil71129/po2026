@@ -50,7 +50,6 @@ public class PanelOsadyWidok {
         // 1. Naglowek osady i rozbudowa
         Label naglowekOsady = new Label("Osada: " + osada.getNazwa() + " (Poziom " + osada.getPoziom() + ")");
         naglowekOsady.getStyleClass().add("naglowek-sekcji");
-        naglowekOsady.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #0f172a;");
         kontener.getChildren().add(naglowekOsady);
 
         String kosztRozbudowy = formatujKoszt(osada.obliczKosztRozbudowy());
@@ -68,7 +67,6 @@ public class PanelOsadyWidok {
         // 2. Sekcja Rekrutacja
         Label naglowekRekrutacji = new Label("Rekrutacja:");
         naglowekRekrutacji.getStyleClass().add("podnaglowek-sekcji");
-        naglowekRekrutacji.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #334155; -fx-padding: 4 0 0 0;");
         kontener.getChildren().add(naglowekRekrutacji);
 
         for (TypJednostki typ : TypJednostki.values()) {
@@ -101,7 +99,6 @@ public class PanelOsadyWidok {
         String kosztBudynku = formatujKoszt(osada.obliczKosztBudynku());
         Label naglowekBudynkow = new Label("Budynki (" + kosztBudynku + "):");
         naglowekBudynkow.getStyleClass().add("podnaglowek-sekcji");
-        naglowekBudynkow.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #334155; -fx-padding: 4 0 0 0;");
         kontener.getChildren().add(naglowekBudynkow);
 
         for (OpcjaBudynku opcja : BUDYNKI) {

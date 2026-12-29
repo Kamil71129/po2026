@@ -8,12 +8,12 @@ import gra.persystencja.KonfiguracjaTechnologiiJson;
 import gra.persystencja.RepozytoriumStanuGry;
 import gra.persystencja.StanGryZapisJson;
 import javafx.application.Application;
-import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import javafx.scene.control.ChoiceDialog;
+import java.net.URL;
 import java.util.List;
 
 import java.nio.file.Path;
@@ -36,6 +36,10 @@ public class GraApp extends Application{
         controller.inicjalizuj(silnikGry, repozytorium, drzewkoTechnologii);
 
         Scene scene = new Scene(root, 1120, 720);
+        URL zasobCss = getClass().getResource("/gra/gui/styl.css");
+        if (zasobCss != null) {
+            scene.getStylesheets().add(zasobCss.toExternalForm());
+        }
         stage.setTitle("Gra strategiczna 4X");
         stage.setScene(scene);
         stage.show();

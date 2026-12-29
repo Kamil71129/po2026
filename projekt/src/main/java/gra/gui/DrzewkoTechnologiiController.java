@@ -142,10 +142,10 @@ public class DrzewkoTechnologiiController {
         wierszNaglowka.setAlignment(Pos.CENTER_LEFT);
 
         Label etykietaNazwy = new Label(technologia.getNazwa() + " [" + technologia.getKod() + "]");
-        etykietaNazwy.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #0f172a;");
+        etykietaNazwy.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #f8fafc;");
 
         Label etykietaKosztu = new Label("Koszt: " + technologia.getKosztNauki() + " nauki");
-        etykietaKosztu.setStyle("-fx-font-size: 12px; -fx-text-fill: #475569;");
+        etykietaKosztu.setStyle("-fx-font-size: 12px; -fx-text-fill: #fde68a;");
 
         Region odstep = new Region();
         HBox.setHgrow(odstep, Priority.ALWAYS);
@@ -158,14 +158,14 @@ public class DrzewkoTechnologiiController {
         String opisEfektu = drzewko.pobierzOpisEfektu(technologia.getKod());
         Label etykietaEfektu = new Label("Efekt: " + (opisEfektu.isBlank() ? "brak" : opisEfektu));
         etykietaEfektu.setWrapText(true);
-        etykietaEfektu.setStyle("-fx-font-size: 13px; -fx-text-fill: #1e293b;");
+        etykietaEfektu.setStyle("-fx-font-size: 13px; -fx-text-fill: #e2e8f0;");
 
         Set<String> wymagania = technologia.getWymaganeKody();
         String tekstWymagan = wymagania.isEmpty()
                 ? "Wymagane technologie: brak"
                 : "Wymagane technologie: " + String.join(", ", wymagania);
         Label etykietaWymagan = new Label(tekstWymagan);
-        etykietaWymagan.setStyle("-fx-font-size: 12px; -fx-text-fill: #64748b;");
+        etykietaWymagan.setStyle("-fx-font-size: 12px; -fx-text-fill: #94a3b8;");
 
         HBox wierszDolny = new HBox(10);
         wierszDolny.setAlignment(Pos.CENTER_LEFT);

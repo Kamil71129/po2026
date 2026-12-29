@@ -18,7 +18,10 @@ import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
+import javafx.scene.Node;
+import java.util.ArrayList;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
@@ -40,6 +43,7 @@ import gra.model.ProstaStrategiaAI;
 import gra.model.WatekTuryAI;
 import gra.persystencja.BladPersystencjiException;
 import javafx.scene.control.Alert;
+import javafx.stage.Window;
 
 import java.util.List;
 import java.util.Map;
@@ -63,6 +67,7 @@ public class GraController implements Obserwator {
     private SilnikGry silnikGry;
     private RepozytoriumStanuGry repozytorium;
     private DrzewkoTechnologii drzewkoTechnologii;
+    private final PanelOsadyWidok panelOsadyWidok = new PanelOsadyWidok();
     private Heks wybranyHeks;
     private Jednostka wybranaJednostka;
     private Set<Heks> polaRuchu = new HashSet<>();
@@ -80,6 +85,25 @@ public class GraController implements Obserwator {
         this.drzewkoTechnologii = drzewkoTechnologii;
         this.silnikGry.zarejestrujObserwatora(this);
         scrollMapy.viewportBoundsProperty().addListener((obs, stare, nowe) -> rysujMape());
+        listaZdarzen.setCellFactory(lv -> new ListCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    setStyle("");
+                } else {
+                    setText(item);
+                    setWrapText(true);
+                    setPrefWidth(275);
+                    if (czyZdarzenieWroga(item)) {
+                        setStyle("-fx-text-fill: #f87171; -fx-font-weight: bold;");
+                    } else {
+                        setStyle("-fx-text-fill: #e2e8f0;");
+                    }
+                }
+            }
+        });
         odswiezWidok();
     }
 
@@ -146,6 +170,8 @@ public class GraController implements Obserwator {
         planszaMapy.setMinSize(polSzerokosci * 2, polWysokosci * 2);
         planszaMapy.setPrefSize(polSzerokosci * 2, polWysokosci * 2);
 
+        List<Node> nakladkiOsad = new ArrayList<>();
+
         for (Heks heks : silnikGry.getMapa().getHeksy().values()) {
             double srodekX = polSzerokosci + promienHeksa * Math.sqrt(3) * (heks.getWspolrzednaQ() + heks.getWspolrzednaR() / 2.0);
             double srodekY = polWysokosci + promienHeksa * 1.5 * heks.getWspolrzednaR();
@@ -153,18 +179,23 @@ public class GraController implements Obserwator {
             Polygon szesciokat = utworzSzesciokat(srodekX, srodekY, promienHeksa - 1.5);
             szesciokat.setFill(kolorTerenu(heks));
 
+            Osada osadaNaHeksie = heks.isOdkryty() ? znajdzOsadeNaHeksie(heks) : null;
             boolean wybrany = heks.equals(wybranyHeks);
             boolean wZasieguAtaku = polaAtaku.contains(heks);
             boolean wZasieguRuchu = polaRuchu.contains(heks);
             if (wybrany) {
                 szesciokat.setStroke(Color.web("#facc15"));
-                szesciokat.setStrokeWidth(3.5);
+                szesciokat.setStrokeWidth(3.8);
             } else if (wZasieguAtaku) {
                 szesciokat.setStroke(Color.web("#ef4444"));
                 szesciokat.setStrokeWidth(3.5);
             } else if (wZasieguRuchu) {
                 szesciokat.setStroke(Color.web("#ffffff"));
                 szesciokat.setStrokeWidth(2.8);
+            } else if (osadaNaHeksie != null) {
+                boolean wlasnaOsada = graczLudzki.getOsady().contains(osadaNaHeksie);
+                szesciokat.setStroke(wlasnaOsada ? Color.web("#f59e0b") : Color.web("#ef4444"));
+                szesciokat.setStrokeWidth(3.2);
             } else {
                 szesciokat.setStroke(Color.web("#1e293b"));
                 szesciokat.setStrokeWidth(1.5);
@@ -179,6 +210,12 @@ public class GraController implements Obserwator {
                 continue;
             }
 
+            Jednostka jednostka = heks.getJednostka();
+            boolean maZywaJednostke = jednostka != null && jednostka.czyZyje();
+            planszaMapy.getChildren().add(
+                    IkonyMapy.utworzIkoneTerenu(heks.getTeren(), srodekX, srodekY, skala, maZywaJednostke || osadaNaHeksie != null)
+            );
+
             int rozmiarCzcionki = Math.max(8, (int) Math.round(10 * skala));
             Text wspolrzedne = utworzTekst(
                     heks.getWspolrzednaQ() + "," + heks.getWspolrzednaR(),
@@ -186,31 +223,58 @@ public class GraController implements Obserwator {
             );
             planszaMapy.getChildren().add(wspolrzedne);
 
-            Osada osada = znajdzOsadeNaHeksie(heks);
-            if (osada != null) {
-                boolean wlasnaOsada = graczLudzki.getOsady().contains(osada);
-                Color kolorOsady = wlasnaOsada ? Color.web("#ff7300") : Color.web("#b91c1c");
-                Text znakOsady = utworzTekst(
-                        "★ " + osada.getNazwa(),
-                        srodekX, srodekY + 24 * skala, kolorOsady, rozmiarCzcionki, true
+            if (osadaNaHeksie != null) {
+                boolean wlasnaOsada = graczLudzki.getOsady().contains(osadaNaHeksie);
+                Color kolorRamkiOsady = wlasnaOsada ? Color.web("#fbbf24") : Color.web("#f87171");
+                Color kolorTlaOsady = wlasnaOsada ? Color.web("#0f172a") : Color.web("#450a0a");
+                Color kolorTekstuOsady = wlasnaOsada ? Color.web("#fef08a") : Color.web("#fecaca");
+
+                // Jesli na polu osady nie stoi jednostka, pokaz wektorowa wieze zamkowa na srodku heksu
+                if (!maZywaJednostke) {
+                    planszaMapy.getChildren().add(
+                            IkonyMapy.utworzIkoneZamku(srodekX, srodekY - 2 * skala, skala, kolorRamkiOsady, kolorTlaOsady)
+                    );
+                }
+
+                // Wyrazna plakietka (badge) z nazwa i poziomem osady rysowana na wierzchu wszystkich heksow
+                int rozmiarNazwy = Math.max(9, (int) Math.round(11 * skala));
+                Text etykietaOsady = utworzTekst(
+                        "★ " + osadaNaHeksie.getNazwa() + " [" + osadaNaHeksie.getPoziom() + "]",
+                        srodekX, srodekY + 23 * skala, kolorTekstuOsady, rozmiarNazwy, true
                 );
-                planszaMapy.getChildren().add(znakOsady);
+                double szerTla = etykietaOsady.getLayoutBounds().getWidth() + 12;
+                double wysTla = etykietaOsady.getLayoutBounds().getHeight() + 5;
+                Rectangle tloPlakietki = new Rectangle(
+                        srodekX - szerTla / 2.0,
+                        srodekY + 23 * skala - wysTla / 2.0,
+                        szerTla,
+                        wysTla
+                );
+                tloPlakietki.setArcWidth(8);
+                tloPlakietki.setArcHeight(8);
+                tloPlakietki.setFill(kolorTlaOsady);
+                tloPlakietki.setStroke(kolorRamkiOsady);
+                tloPlakietki.setStrokeWidth(1.6);
+                tloPlakietki.setMouseTransparent(true);
+
+                nakladkiOsad.add(tloPlakietki);
+                nakladkiOsad.add(etykietaOsady);
             }
 
-            Jednostka jednostka = heks.getJednostka();
-            if (jednostka != null && jednostka.czyZyje()) {
+            if (maZywaJednostke) {
                 boolean wlasnaJednostka = graczLudzki.getJednostki().contains(jednostka);
                 Color kolorJednostki = wlasnaJednostka ? Color.web("#2563eb") : Color.web("#dc2626");
 
                 double srodekZetonuY = srodekY - 3 * skala;
-                double promienZetonu = Math.max(9.0, 13.0 * skala);
+                double promienZetonu = Math.max(9.0, 13.5 * skala);
                 Circle zeton = new Circle(srodekX, srodekZetonuY, promienZetonu, kolorJednostki);
                 zeton.setStroke(Color.WHITE);
                 zeton.setStrokeWidth(2);
                 zeton.setMouseTransparent(true);
 
-                int rozmiarSymbolu = Math.max(10, (int) Math.round(13 * skala));
-                Text symbol = utworzTekst(symbolJednostki(jednostka), srodekX, srodekZetonuY, Color.WHITE, rozmiarSymbolu, true);
+                Node ikonaJednostki = IkonyMapy.utworzIkoneJednostki(
+                        jednostka, srodekX, srodekZetonuY, skala, kolorJednostki
+                );
 
                 double szerokoscPaska = 28.0 * skala;
                 double pasekY = srodekZetonuY + promienZetonu + 2;
@@ -223,9 +287,24 @@ public class GraController implements Obserwator {
                 pasekHp.setFill(procentHp > 0.5 ? Color.web("#22c55e") : Color.web("#f97316"));
                 pasekHp.setMouseTransparent(true);
 
-                planszaMapy.getChildren().addAll(zeton, symbol, tloHp, pasekHp);
+                planszaMapy.getChildren().addAll(zeton, ikonaJednostki, tloHp, pasekHp);
+
+                // Zielona kropka gotowosci ruchu dla wlasnych jednostek z dostepnymi punktami ruchu
+                if (wlasnaJednostka && jednostka.getPozostalyRuch() > 0 && czyTuraGraczaLudzkiego() && !silnikGry.czyGraZakonczona()) {
+                    Circle kropkaRuchu = new Circle(
+                            srodekX + promienZetonu * 0.72,
+                            srodekZetonuY - promienZetonu * 0.72,
+                            Math.max(2.6, 3.4 * skala),
+                            Color.web("#4ade80")
+                    );
+                    kropkaRuchu.setStroke(Color.web("#0f172a"));
+                    kropkaRuchu.setStrokeWidth(1.2);
+                    kropkaRuchu.setMouseTransparent(true);
+                    planszaMapy.getChildren().add(kropkaRuchu);
+                }
             }
         }
+        planszaMapy.getChildren().addAll(nakladkiOsad);
     }
 
     private void odswiezSzczegoly() {
@@ -384,8 +463,16 @@ public class GraController implements Obserwator {
             }
         }
 
-        //Tu po mergu z Kamilkiem podepne panel osady dla wlasnej osady
-
+        Osada osada = znajdzOsadeNaHeksie(wybranyHeks);
+        if (osada != null && graczLudzki.getOsady().contains(osada)) {
+            panelOsadyWidok.wypelnijAkcjeOsady(
+                    panelAkcji,
+                    silnikGry,
+                    osada,
+                    this::pokazKomunikat,
+                    this::pokazBlad
+            );
+        }
     }
 
     private void obsluzZalozenieOsady(Jednostka osadnik) {
@@ -416,12 +503,12 @@ public class GraController implements Obserwator {
     }
 
     private void pokazKomunikat(String tresc) {
-        etykietaKomunikatu.setStyle("-fx-text-fill: #0f172a; -fx-font-size: 13px;");
+        etykietaKomunikatu.setStyle("-fx-text-fill: #e2e8f0; -fx-font-size: 13px;");
         etykietaKomunikatu.setText(tresc);
     }
 
     private void pokazBlad(String tresc) {
-        etykietaKomunikatu.setStyle("-fx-text-fill: #dc2626; -fx-font-size: 13px; -fx-font-weight: bold;");
+        etykietaKomunikatu.setStyle("-fx-text-fill: #f87171; -fx-font-size: 13px; -fx-font-weight: bold;");
         etykietaKomunikatu.setText("[BLAD] " + tresc);
     }
 
@@ -481,6 +568,18 @@ public class GraController implements Obserwator {
         return "?";
     }
 
+    private boolean czyZdarzenieWroga(String wpis) {
+        if (silnikGry == null || wpis == null) {
+            return false;
+        }
+        for (Gracz gracz : silnikGry.getGracze()) {
+            if (gracz.isSterowanyPrzezAI() && wpis.startsWith("[" + gracz.getNazwa() + "]")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private Gracz pobierzGraczaLudzkiego() {
         for (Gracz gracz : silnikGry.getGracze()) {
             if (!gracz.isSterowanyPrzezAI()) {
@@ -503,7 +602,18 @@ public class GraController implements Obserwator {
 
     @FXML
     private void obsluzDrzewkoTechnologii() {
-        etykietaKomunikatu.setText("Drzewko technologii po mergu z kamilkiem");
+        if (turaAIWTrakcie || silnikGry == null) {
+            return;
+        }
+        Window wlasciciel = przyciskTechnologie != null && przyciskTechnologie.getScene() != null
+                ? przyciskTechnologie.getScene().getWindow()
+                : null;
+        DrzewkoTechnologiiController.otworzOkno(
+                wlasciciel,
+                silnikGry,
+                this::pokazKomunikat,
+                this::pokazBlad
+        );
     }
 
     @FXML

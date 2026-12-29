@@ -4,8 +4,8 @@ public class Wojownik extends AbstrakcyjnaJednostka{
     private final int premiaAtaku;
 
     public Wojownik(String identyfikator, Heks pozycjaStartowa) {
-        super(identyfikator, "Wojownik", 100, 18, 12, 2, pozycjaStartowa);
-        this.premiaAtaku = 4;
+        super(identyfikator, "Wojownik", 100, 40, 12, 3, pozycjaStartowa);
+        this.premiaAtaku = 8;
     }
 
     public int getPremiaAtaku() {

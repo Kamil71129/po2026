@@ -85,15 +85,15 @@ public class SilnikGryIAITest {
 
         SilnikGry silnik = new SilnikGry(mapa, List.of(gracz1, gracz2));
         silnik.wykonajRuchLubAtak("W-1", 1, 0);
-        assertEquals(1, wojownik.getPozostalyRuch());
+        assertEquals(2, wojownik.getPozostalyRuch());
 
         // Koniec tury gracza 1 -> tura przechodzi na gracza 2, nadal runda 1
         boolean czyNowaRunda = silnik.zakonczTure();
         assertFalse(czyNowaRunda);
         assertEquals(1, silnik.getNumerTury());
         assertEquals(gracz2, silnik.getAktywnyGracz());
-        assertEquals(2, wojownik.getPozostalyRuch()); // Ruch zostal odnowiony
-        assertEquals(Integer.valueOf(6), gracz1.getZasoby().get(TypZasobu.ZYWNOSC));
+        assertEquals(3, wojownik.getPozostalyRuch()); // Ruch zostal odnowiony
+        assertEquals(Integer.valueOf(4), gracz1.getZasoby().get(TypZasobu.ZYWNOSC));
         assertEquals(Integer.valueOf(5), gracz1.getZasoby().get(TypZasobu.PRODUKCJA));
 
         // Koniec tury gracza 2 -> wracamy do gracza 1, zaczyna sie runda 2
@@ -136,7 +136,7 @@ public class SilnikGryIAITest {
         assertTrue("AI powinno zakonczyc ture w ciagu 2 sekund.", turaZakonczona.await(2, TimeUnit.SECONDS));
         assertEquals(graczLudzki, silnik.getAktywnyGracz());
         assertEquals(2, silnik.getNumerTury());
-        assertEquals(66, zwiadowcaGracza.getPunktyZycia()); // 80 HP - 14 obrazen od Wojownika AI
+        assertEquals(40, zwiadowcaGracza.getPunktyZycia()); // 80 HP - 40 obrazen od Wojownika AI
     }
 
     @Test(expected = NiedozwolonyRuchException.class)

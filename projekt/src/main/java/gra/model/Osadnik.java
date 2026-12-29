@@ -3,7 +3,7 @@ package gra.model;
 public class Osadnik extends AbstrakcyjnaJednostka{
 
     public Osadnik(String identyfikator, Heks pozycjaStartowa) {
-        super(identyfikator, "Osadnik", 60, 2, 5, 2, pozycjaStartowa);
+        super(identyfikator, "Osadnik", 60, 2, 5, 3, pozycjaStartowa);
     }
 
     public Osada zalozOsade(String nazwaOsady) {

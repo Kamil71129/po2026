@@ -14,11 +14,11 @@ public class KalkulatorWalkiILucznikTest {
         Jednostka zwiadowca = FabrykaJednostek.utworzJednostke(TypJednostki.ZWIADOWCA, "Z-1", null);
         Jednostka osadnik = FabrykaJednostek.utworzJednostke(TypJednostki.OSADNIK, "O-1", null);
 
-        // Wojownik (atak 18 + premia 4 = 22) vs Zwiadowca (obrona 8 + teren 0) = 14
-        assertEquals(14, kalkulator.obliczObrazenia(wojownik, zwiadowca, TypTerenu.ROWNINA));
+        // Wojownik (atak 40 + premia 8 = 48) vs Zwiadowca (obrona 8 + teren 0) = 40
+        assertEquals(40, kalkulator.obliczObrazenia(wojownik, zwiadowca, TypTerenu.ROWNINA));
 
-        // W gorach dochodzi +4 obrony terenu: 22 - (8 + 4) = 10
-        assertEquals(10, kalkulator.obliczObrazenia(wojownik, zwiadowca, TypTerenu.GORY));
+        // W gorach dochodzi +4 obrony terenu: 48 - (8 + 4) = 36
+        assertEquals(36, kalkulator.obliczObrazenia(wojownik, zwiadowca, TypTerenu.GORY));
 
         // Slaby atak nie moze dac 0 ani ujemnych obrazen (minimum to 1)
         assertEquals(1, kalkulator.obliczObrazenia(osadnik, wojownik, TypTerenu.LAS));
@@ -44,9 +44,9 @@ public class KalkulatorWalkiILucznikTest {
 
         SilnikGry silnik = new SilnikGry(mapa, List.of(gracz1, gracz2));
 
-        // Pierwszy strzal nad woda (odleglosc 2): atak 16 - obrona 8 = 8 obrazen (80 -> 72 HP)
+        // Pierwszy strzal nad woda (odleglosc 2): atak 36 - obrona 8 = 28 obrazen (80 -> 52 HP)
         silnik.wykonajRuchLubAtak("L-1", 2, 0);
-        assertEquals(72, zwiadowca.getPunktyZycia());
+        assertEquals(52, zwiadowca.getPunktyZycia());
         assertEquals(start, lucznik.getPozycja());
 
         // Drugi strzal w tej samej turze musi zostac zablokowany
@@ -54,7 +54,7 @@ public class KalkulatorWalkiILucznikTest {
             silnik.wykonajRuchLubAtak("L-1", 2, 0);
             fail("Oczekiwano NiedozwolonyRuchException przy drugim ataku w tej samej turze.");
         } catch (NiedozwolonyRuchException oczekiwany) {
-            assertEquals(72, zwiadowca.getPunktyZycia());
+            assertEquals(52, zwiadowca.getPunktyZycia());
         }
     }
 

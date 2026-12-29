@@ -10,11 +10,20 @@ package "gra (start)" {
   class Main
 }
 
-package "gra.widok  [View + Controller]" {
+package "gra.widok  [Konsola: View + Controller]" {
   class MenuKonsolowe
   class KontrolerGry
   interface WidokGry
   class WidokKonsolowy
+}
+
+package "gra.gui  [GUI JavaFX]" {
+  class Launcher
+  class GraApp
+  class GraController
+  class DrzewkoTechnologiiController
+  class PanelOsadyWidok
+  class IkonyMapy
 }
 
 package "gra.persystencja  [I/O + DTO]" {
@@ -32,9 +41,9 @@ package "gra.model  [Model - logika 4X]" {
 }
 
 note bottom of SilnikGry
-  Model (gra.model) nie zna widoku ani persystencji.
-  Komunikacja zwrotna do widoku działa wyłącznie przez Obserwator.
-  Szczegóły klas: 03a–03b (model), 03c (persystencja), 03d (widok).
+  Model (gra.model) nie zna widoku, GUI JavaFX ani persystencji.
+  Komunikacja zwrotna do widoków działa wyłącznie przez Obserwator.
+  Szczegóły klas: 03a–03b (model), 03c (persystencja), 03d (konsola), 03e (GUI JavaFX).
 end note
 
 Main ..> KontrolerGry : tworzy i uruchamia
@@ -53,6 +62,17 @@ KontrolerGry --> WatekTuryAI
 
 StanGryZapisJson ..|> RepozytoriumStanuGry
 StanGryZapisJson ..> SilnikGry : zapisuje / wczytuje
+
+Launcher ..> GraApp : uruchamia
+GraApp ..> GraController : ładuje FXML
+GraApp ..> KonfiguracjaTechnologiiJson : wczytuje technologie.json
+GraController ..|> Obserwator
+GraController --> SilnikGry
+GraController --> RepozytoriumStanuGry
+GraController *-- PanelOsadyWidok
+GraController ..> DrzewkoTechnologiiController : okno modalne
+GraController ..> IkonyMapy : wektory
+GraController ..> WatekTuryAI : tura AI
 
 SilnikGry o-- "*" Obserwator
 WatekTuryAI --> SilnikGry : synchronized

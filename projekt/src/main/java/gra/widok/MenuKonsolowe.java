@@ -76,7 +76,8 @@ public class MenuKonsolowe {
         wyjscie.println("  [3] Badania (drzewko technologii)");
         wyjscie.println("  [4] Zakoncz ture");
         wyjscie.println("  [5] Zapisz / Wczytaj gre");
-        wyjscie.println("  [6] Ulecz jednostke (10 Zywn -> +30 HP)");
+        wyjscie.printf("  [6] Ulecz jednostke (%d Zywn -> +%d HP)%n",
+                SilnikGry.KOSZT_LECZENIA_ZYWNOSC, SilnikGry.PUNKTY_LECZENIA);
         wyjscie.println("  [0] Wyjscie");
     }
 
