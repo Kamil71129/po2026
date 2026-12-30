@@ -11,8 +11,6 @@ import gra.model.Osadnik;
 import gra.model.SilnikGry;
 import gra.model.TypTerenu;
 import gra.model.TypZasobu;
-import gra.model.Wojownik;
-import gra.model.Zwiadowca;
 import gra.persystencja.RepozytoriumStanuGry;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -516,9 +514,9 @@ public class GraController implements Obserwator {
     private int obliczPromienMapy() {
         int maksymalnyPromien = 3;
         for (Heks heks : silnikGry.getMapa().getHeksy().values()) {
-            int q = heks.getWspolrzednaQ();
-            int r = heks.getWspolrzednaR();
-            int dystans = Math.max(Math.abs(q), Math.max(Math.abs(r), Math.abs(q + r)));
+            int wspolrzednaQ = heks.getWspolrzednaQ();
+            int wspolrzednaR = heks.getWspolrzednaR();
+            int dystans = Math.max(Math.abs(wspolrzednaQ), Math.max(Math.abs(wspolrzednaR), Math.abs(wspolrzednaQ + wspolrzednaR)));
             if (dystans > maksymalnyPromien) {
                 maksymalnyPromien = dystans;
             }
@@ -559,14 +557,6 @@ public class GraController implements Obserwator {
             case GORY -> Color.web("#9ca3af");
             case WODA -> Color.web("#38bdf8");
         };
-    }
-
-    private String symbolJednostki(Jednostka jednostka) {
-        if (jednostka instanceof Wojownik) return "W";
-        if (jednostka instanceof Zwiadowca) return "Z";
-        if (jednostka instanceof Osadnik) return "O";
-        if (jednostka instanceof Lucznik) return "L";
-        return "?";
     }
 
     private boolean czyZdarzenieWroga(String wpis) {
@@ -648,8 +638,11 @@ public class GraController implements Obserwator {
         if (turaAIWTrakcie) {
             return;
         }
-        int promienMapy = GraApp.zapytajORozmiarMapy();
-        SilnikGry nowySilnik = Main.utworzGreStartowa(System.currentTimeMillis(), drzewkoTechnologii, promienMapy);
+        Optional<Integer> wybranyPromien = GraApp.wybierzRozmiarMapy();
+        if (wybranyPromien.isEmpty()) {
+            return;
+        }
+        SilnikGry nowySilnik = Main.utworzGreStartowa(System.currentTimeMillis(), drzewkoTechnologii, wybranyPromien.get());
         podmienSilnikGry(nowySilnik, "Rozpoczeto nowa gre.");
     }
 

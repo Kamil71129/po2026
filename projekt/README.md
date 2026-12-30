@@ -59,7 +59,7 @@ projekt/
     │   │   ├── model/                  ← logika domenowa 4X (mapa, jednostki, walka, osady, badania, AI, wątki)
     │   │   ├── persystencja/           ← zapis/odczyt stanu gry JSON (DTO) oraz loader konfiguracji technologii
     │   │   ├── widok/                  ← warstwa prezentacji konsolowej (WidokGry, WidokKonsolowy, KontrolerGry, MenuKonsolowe)
-    │   │   └── gui/                    ← warstwa prezentacji JavaFX (Launcher, GraApp, GraController, DrzewkoTechnologiiController, PanelOsadyWidok)
+    │   │   └── gui/                    ← warstwa prezentacji JavaFX (Launcher, GraApp, GraController, DrzewkoTechnologiiController, PanelOsadyWidok, IkonyMapy)
     │   └── resources/
     │       ├── technologie.json        ← domyślna konfiguracja drzewka technologii
     │       └── gra/gui/                ← widoki FXML (glowny-widok.fxml, drzewko-technologii.fxml) i arkusz styl.css
